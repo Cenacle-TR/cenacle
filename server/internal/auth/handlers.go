@@ -20,6 +20,7 @@ import (
 
 	"github.com/Cenacle-TR/cenacle/server/internal/api"
 	"github.com/Cenacle-TR/cenacle/server/internal/audit"
+	"github.com/Cenacle-TR/cenacle/server/internal/events"
 	"github.com/Cenacle-TR/cenacle/server/internal/httpx"
 	"github.com/Cenacle-TR/cenacle/server/internal/store"
 )
@@ -68,7 +69,9 @@ type Handlers struct {
 	AdminEmail string
 	// Audit records ended sessions; optional.
 	Audit *audit.Log
-	Log   *slog.Logger
+	// Ephemeral tells open connections that sessions ended; optional.
+	Ephemeral *events.Ephemeral
+	Log       *slog.Logger
 }
 
 func randomString() string {
