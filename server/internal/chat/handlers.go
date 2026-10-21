@@ -20,6 +20,7 @@ import (
 	"github.com/Cenacle-TR/cenacle/server/internal/api"
 	"github.com/Cenacle-TR/cenacle/server/internal/audit"
 	"github.com/Cenacle-TR/cenacle/server/internal/auth"
+	"github.com/Cenacle-TR/cenacle/server/internal/egress"
 	"github.com/Cenacle-TR/cenacle/server/internal/events"
 	"github.com/Cenacle-TR/cenacle/server/internal/httpx"
 	"github.com/Cenacle-TR/cenacle/server/internal/store"
@@ -45,6 +46,8 @@ type Handlers struct {
 	Ephemeral *events.Ephemeral
 	// Audit records security-relevant actions; optional.
 	Audit *audit.Log
+	// Egress sends requests to bots (slash commands); optional.
+	Egress *egress.Client
 	// PublicURL is the app's origin, for webhook addresses.
 	PublicURL string
 	Limiter   RateLimiter
