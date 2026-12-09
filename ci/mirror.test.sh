@@ -88,6 +88,7 @@ fi
 if grep -n 'GHCR_TOKEN:-' "$ci/../.gitlab-ci.yml" | grep -v public-gate | grep -q .; then
   bad "a GHCR_TOKEN step does not ask ci/public-gate.sh"
 else ok ".gitlab-ci.yml: ghcr.io only through the gate"; fi
-if grep -q '^locked$' "$ci/public-publishing"; then ok "this repository: locked"; else bad "this repository's lock is not 'locked'"; fi
+# The history is on GitHub (2026-12); the lock holds one of its two words.
+if grep -qx -e locked -e open "$ci/public-publishing"; then ok "this repository: $(grep -x -e locked -e open "$ci/public-publishing")"; else bad "this repository's lock is neither 'locked' nor 'open'"; fi
 
 [ "$failures" -eq 0 ] || { echo "$failures failure(s)"; exit 1; }

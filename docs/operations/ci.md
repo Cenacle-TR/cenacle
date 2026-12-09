@@ -133,9 +133,9 @@ are no longer used and can be removed, as can the old shared builder
 ## Public publishing lock
 
 Nothing goes to GitHub or ghcr.io while `ci/public-publishing` says `locked`; the pipeline
-then publishes only to this GitLab project (its container and package registries). It stays
-locked until the history has been rewritten and pushed to GitHub for 1.0, so that no commit
-of the old history reaches a public repository. Every step that writes there asks
+then publishes only to this GitLab project (its container and package registries). It stayed
+locked until the history had been rewritten and pushed to GitHub for 1.0, so that no commit
+of the old history reaches a public repository; it is `open` since then. Every step that writes there asks
 `ci/public-gate.sh` first:
 
 | Job              | On                            | Writes, when open                                                                                        |
