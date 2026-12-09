@@ -125,7 +125,8 @@ test('the calendar shows meetings in each of its four views, and a meeting is an
   await expect(page.getByRole('region', { name: 'Next' })).toContainText('Roadmap review');
   await expectNoAxeViolations(page);
 
-  await page.getByTestId('calendar-item').filter({ hasText: 'Roadmap review' }).click();
+  // Close to midnight the meeting runs into the next day and is listed under both days.
+  await page.getByTestId('calendar-item').filter({ hasText: 'Roadmap review' }).first().click();
   const details = page.getByTestId('meeting');
   await expect(details.getByRole('heading', { name: 'Roadmap review' })).toBeVisible();
   await expect(details).toContainText('4 times');
