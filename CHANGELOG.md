@@ -288,6 +288,8 @@ Upgrade instructions live in [docs/upgrade](docs/upgrade/README.md).
 
 ### Security
 
+- The server uses golang.org/x/crypto 0.61.0 (GO-2026-5932 lists every version before it; the
+  server never imported the affected openpgp package).
 - Web push is documented and tested as RFC 8291 encryption: the test decrypts what the server
   sends as a browser does (docs/security).
 - The images built on Alpine use Alpine 3.24.3 (zlib 1.3.2-r1, CVE-2026-85091) instead of
