@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { expectNoAxeViolations, expectTargetSizes, mockApi, mockMessage } from './helpers';
 
 /** A small PDF with one line of text on each page. */
@@ -57,6 +57,21 @@ const CLIP = file(4, 'demo.webm', 'video/webm');
 const SONG = file(5, 'theme.mp3', 'audio/mpeg');
 const BROKEN = file(6, 'broken.pdf', 'application/pdf');
 
+/**
+ * Opens a file in the viewer. The message list can still settle at its
+ * bottom between Playwright scrolling the button into view and the tap, so
+ * a tap that landed elsewhere is tried again.
+ */
+async function openViewer(page: Page, message: Locator, name: string): Promise<Locator> {
+  const viewer = page.getByRole('dialog', { name });
+  await expect(async () => {
+    if (!(await viewer.isVisible()))
+      await message.getByRole('button', { name: `Open ${name}` }).click();
+    await expect(viewer).toBeVisible({ timeout: 2_000 });
+  }).toPass();
+  return viewer;
+}
+
 async function serve(page: Page) {
   const fetched: string[] = [];
   await page.route('**/api/files/*/*', (route) => {
@@ -103,8 +118,7 @@ test('PDFs and converted Office files open in the viewer, media plays in the mes
   await expectTargetSizes(page, testInfo);
 
   // A PDF opens in the app, page after page, its text selectable.
-  await message.getByRole('button', { name: 'Open report.pdf' }).click();
-  const viewer = page.getByRole('dialog', { name: 'report.pdf' });
+  const viewer = await openViewer(page, message, 'report.pdf');
   await expect(viewer.getByTestId('pdf-page')).toHaveCount(2);
   await expect(viewer).toContainText('2 pages');
   await expect(viewer.getByRole('group', { name: 'Page 1 of 2' })).toContainText(
@@ -124,8 +138,7 @@ test('PDFs and converted Office files open in the viewer, media plays in the mes
   await page.keyboard.press('Escape');
 
   // An Office file shows the PDF the server made of it; download keeps the original.
-  await message.getByRole('button', { name: 'Open plan.docx' }).click();
-  const plan = page.getByRole('dialog', { name: 'plan.docx' });
+  const plan = await openViewer(page, message, 'plan.docx');
   await expect(plan.getByTestId('pdf-page')).toHaveCount(1);
   await expect(plan).toContainText('The plan');
   await expect(plan.getByRole('link', { name: 'Download' })).toHaveAttribute(
@@ -136,8 +149,7 @@ test('PDFs and converted Office files open in the viewer, media plays in the mes
   await page.keyboard.press('Escape');
 
   // A file pdf.js cannot read says so and points to the download.
-  await message.getByRole('button', { name: 'Open broken.pdf' }).click();
-  const broken = page.getByRole('dialog', { name: 'broken.pdf' });
+  const broken = await openViewer(page, message, 'broken.pdf');
   await expect(broken.getByRole('alert')).toContainText('This file cannot be shown.');
   await expect(broken.getByRole('button', { name: 'Zoom in' })).toBeDisabled();
 });
