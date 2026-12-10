@@ -98,7 +98,7 @@ Build the release from its source, with your certificate given to electron-build
 it signs with `osslsigncode`, on Windows with `signtool`):
 
 ```sh
-git clone --branch v0.99.0 https://github.com/Cenacle-TR/cenacle && cd cenacle
+git clone --branch v1.0.0-rc.1 https://github.com/Cenacle-TR/cenacle && cd cenacle
 npm install -g pnpm && pnpm install --frozen-lockfile
 pnpm --filter @cenacle/desktop build
 cd desktop

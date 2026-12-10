@@ -8,6 +8,8 @@ Upgrade instructions live in [docs/upgrade](docs/upgrade/README.md).
 
 ## [Unreleased]
 
+## [1.0.0-rc.1] - 2026-12-10
+
 ### Added
 
 - Playbook runs in full (ADR 0072): a playbook can make a new public or private channel for
@@ -2180,7 +2182,8 @@ First skeleton release. Nothing user-facing beyond a shell with placeholder data
 
 - Baseline release; the database migration history starts here.
 
-[Unreleased]: https://github.com/Cenacle-TR/cenacle/compare/v0.99.5...HEAD
+[Unreleased]: https://github.com/Cenacle-TR/cenacle/compare/v1.0.0-rc.1...HEAD
+[1.0.0-rc.1]: https://github.com/Cenacle-TR/cenacle/compare/v0.99.5...v1.0.0-rc.1
 [0.99.5]: https://github.com/Cenacle-TR/cenacle/compare/v0.99.4...v0.99.5
 [0.99.4]: https://github.com/Cenacle-TR/cenacle/compare/v0.99.3...v0.99.4
 [0.99.3]: https://github.com/Cenacle-TR/cenacle/compare/v0.99.2...v0.99.3
