@@ -118,7 +118,7 @@ them migrations (00046 took 29) ([QA report](../qa/report-0.99.1.md)).
 
 ## Version notes
 
-### 1.0.0-rc.1
+### 1.0.0-rc.2
 
 - Migration 00098 adds playbook run settings, status updates, the run timeline and
   retrospectives (ADR 0072). Rolling it back drops them; runs keep their checklists.

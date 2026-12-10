@@ -8,6 +8,11 @@ Upgrade instructions live in [docs/upgrade](docs/upgrade/README.md).
 
 ## [Unreleased]
 
+## [1.0.0-rc.2] - 2026-12-10
+
+The same product as 1.0.0-rc.1, whose release pipeline stopped at a test before publishing
+anything; 1.0.0-rc.1 has no images, packages or release.
+
 ## [1.0.0-rc.1] - 2026-12-10
 
 ### Added
@@ -2184,7 +2189,8 @@ First skeleton release. Nothing user-facing beyond a shell with placeholder data
 
 - Baseline release; the database migration history starts here.
 
-[Unreleased]: https://github.com/Cenacle-TR/cenacle/compare/v1.0.0-rc.1...HEAD
+[Unreleased]: https://github.com/Cenacle-TR/cenacle/compare/v1.0.0-rc.2...HEAD
+[1.0.0-rc.2]: https://github.com/Cenacle-TR/cenacle/compare/v1.0.0-rc.1...v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/Cenacle-TR/cenacle/compare/v0.99.5...v1.0.0-rc.1
 [0.99.5]: https://github.com/Cenacle-TR/cenacle/compare/v0.99.4...v0.99.5
 [0.99.4]: https://github.com/Cenacle-TR/cenacle/compare/v0.99.3...v0.99.4
