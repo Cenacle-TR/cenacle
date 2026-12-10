@@ -10,14 +10,31 @@ import {
   expectTargetSizes,
 } from './helpers';
 
-// A camera and a microphone the browser makes up, allowed without asking.
+// A camera and a microphone the browser makes up, allowed without asking. Each engine
+// has its own switch; WebKit's own test devices need no flag.
 test.use({
-  launchOptions: {
-    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
-  },
+  launchOptions: [
+    async ({ browserName }, use) => {
+      await use(
+        browserName === 'chromium'
+          ? { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] }
+          : browserName === 'firefox'
+            ? {
+                firefoxUserPrefs: {
+                  'media.navigator.streams.fake': true,
+                  'media.navigator.permission.disabled': true,
+                },
+              }
+            : {},
+      );
+    },
+    { scope: 'worker' },
+  ],
 });
 
 const AYSE = PEOPLE[1]!;
+// Playwright's WebKit on Linux makes up no camera, so the preview stays empty.
+const NO_WEBKIT_CAMERA = 'Playwright’s WebKit has no made-up camera';
 
 const settings = {
   available: true,
@@ -188,7 +205,9 @@ test('the shortcuts dialog lists the call shortcuts', async ({ page }) => {
 
 test('before joining one sees oneself, hears the microphone and chooses what to join with', async ({
   page,
+  browserName,
 }, testInfo) => {
+  test.skip(browserName === 'webkit', NO_WEBKIT_CAMERA);
   await mockApi(page);
   await page.route('**/api/workspaces/*/calls/settings', (route) =>
     route.fulfill({ json: settings }),
@@ -387,7 +406,9 @@ async function startRoutes(page: import('@playwright/test').Page) {
 test('noise suppression and background blur load on the device and are remembered', async ({
   page,
   isMobile,
+  browserName,
 }) => {
+  test.skip(browserName === 'webkit', NO_WEBKIT_CAMERA);
   test.skip(isMobile, 'one run is enough: the work is the same');
   test.setTimeout(90_000);
   const errors: string[] = [];
@@ -427,7 +448,9 @@ const startedNowCall = () => ({
 test('live captions: everyone sees who turned them on, the lines, and may hide them', async ({
   page,
   isMobile,
+  browserName,
 }) => {
+  test.skip(browserName === 'webkit', 'Playwright’s WebKit has no speech recognition');
   test.skip(isMobile, 'the call view is the same on phones');
   const api = await mockApi(page);
   await page.route('**/api/workspaces/*/calls/settings', (route) =>
@@ -647,8 +670,9 @@ test('a recorded call says so to everyone and before joining; anyone may stop it
   await expect.poll(() => stopped).toEqual({ on: false });
 });
 
-test('the recorder makes a video file in the browser', async ({ page, isMobile }) => {
+test('the recorder makes a video file in the browser', async ({ page, isMobile, browserName }) => {
   test.skip(isMobile, 'once is enough');
+  test.skip(browserName === 'webkit', 'WebKit’s recorder does not write WebM');
   await mockApi(page);
   await page.goto(`/c/${GENERAL.id}`);
   // A person's click lets the page make sound (as the click on Record does).

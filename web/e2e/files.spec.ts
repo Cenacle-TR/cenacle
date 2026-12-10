@@ -144,14 +144,11 @@ test('a small image keeps its size; a large one fits the preview', async ({ page
   });
   await mockFiles(page);
   await page.goto('/');
-  const size = async (text: string) =>
-    (await page
-      .getByTestId('message')
-      .filter({ hasText: text })
-      .getByTestId('image')
-      .boundingBox())!;
-  expect(await size('Küçük ikon')).toMatchObject({ width: 64, height: 64 });
-  expect(await size('Büyük ekran')).toMatchObject({ width: 320, height: 160 });
+  // The box once the picture is laid out (null while it is not shown yet).
+  const size = (text: string) =>
+    page.getByTestId('message').filter({ hasText: text }).getByTestId('image').boundingBox();
+  await expect.poll(() => size('Küçük ikon')).toMatchObject({ width: 64, height: 64 });
+  await expect.poll(() => size('Büyük ekran')).toMatchObject({ width: 320, height: 160 });
 });
 
 test('files are attached, uploaded with progress and sent with the message', async ({ page }) => {
