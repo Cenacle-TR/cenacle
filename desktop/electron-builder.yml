@@ -28,6 +28,9 @@ afterPack: scripts/fuses.mjs
 protocols:
   - name: Cenacle
     schemes: [cenacle]
+# A pre-release (1.0.0-rc.1) writes latest*.yml too, not rc*.yml: one channel, the
+# paired server's downloads, and the release jobs sign and check latest*.yml.
+detectUpdateChannel: false
 publish:
   provider: generic
   url: https://example.invalid/downloads/desktop
