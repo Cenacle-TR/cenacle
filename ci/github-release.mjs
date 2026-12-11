@@ -46,6 +46,9 @@ const fail = (message) => {
   process.exit(1);
 };
 
+// The wait before trying again, grown with each try (tests shorten it).
+const retryMs = Number(process.env.GITHUB_RELEASE_RETRY_MS ?? 5000);
+
 async function call(method, url, body, headers = {}) {
   for (let attempt = 1; ; attempt++) {
     const res = await fetch(url, {
@@ -60,7 +63,7 @@ async function call(method, url, body, headers = {}) {
     });
     // GitHub answers 5xx now and then; the request is the same, so try again.
     if (res.status >= 500 && attempt < 4) {
-      await new Promise((r) => setTimeout(r, attempt * 2000));
+      await new Promise((r) => setTimeout(r, attempt * retryMs));
       continue;
     }
     const text = await res.text();
@@ -115,17 +118,31 @@ async function upload(files) {
     const name = basename(file);
     const data = readFileSync(file);
     const digest = `sha256:${createHash('sha256').update(data).digest('hex')}`;
-    const old = release.assets.find((a) => a.name === name);
-    if (old) {
-      const { status } = await call('DELETE', `${api}/repos/${repo}/releases/assets/${old.id}`);
-      if (status !== 204) fail(`replacing ${name}: HTTP ${status}`);
+    // A failed upload can leave a broken asset of the same name behind (GitHub then
+    // refuses the next try with 422): before each try, look again and remove it.
+    let status, json;
+    for (let attempt = 1; ; attempt++) {
+      const { json: current } = await call('GET', `${api}/repos/${repo}/releases/${release.id}`);
+      const old = (current?.assets ?? release.assets).find((a) => a.name === name);
+      if (old) {
+        const { status: gone } = await call(
+          'DELETE',
+          `${api}/repos/${repo}/releases/assets/${old.id}`,
+        );
+        if (gone !== 204 && gone !== 404) fail(`replacing ${name}: HTTP ${gone}`);
+      }
+      ({ status, json } = await call(
+        'POST',
+        `${uploads}/repos/${repo}/releases/${release.id}/assets?name=${encodeURIComponent(name)}`,
+        data,
+        {
+          'content-type': 'application/octet-stream',
+          'content-length': String(statSync(file).size),
+        },
+      ));
+      if (status === 201 || attempt >= 4 || !(status >= 500 || status === 422)) break;
+      await new Promise((r) => setTimeout(r, attempt * 3 * retryMs));
     }
-    const { status, json } = await call(
-      'POST',
-      `${uploads}/repos/${repo}/releases/${release.id}/assets?name=${encodeURIComponent(name)}`,
-      data,
-      { 'content-type': 'application/octet-stream', 'content-length': String(statSync(file).size) },
-    );
     if (status !== 201) fail(`uploading ${name}: HTTP ${status}`);
     // GitHub may rename an asset (spaces, some characters): the update
     // files name the installers, so a renamed file would not be found.

@@ -363,6 +363,7 @@ images:
           --label org.opencontainers.image.title="cenacle-$IMAGE" \
           --label org.opencontainers.image.licenses=AGPL-3.0-only \
           --label org.opencontainers.image.version="$version" \
+          --label org.opencontainers.image.revision="$CI_COMMIT_SHA" \
           --provenance mode=max --sbom true \
           --cache-from "type=local,src=$BUILDX_CACHE" \
           --output "type=oci,dest=$archive,rewrite-timestamp=true" .
@@ -388,7 +389,7 @@ images:
         if $public; then targets="$targets $PUBLIC_IMAGES/cenacle-$IMAGE"; fi
         export SBOM_DIR="$CI_PROJECT_DIR/.sbom"
         status=0
-        ci/publish-image.sh "$archive" "$IMAGE" "$version" "$auth" $targets || status=1
+        REVISION="$CI_COMMIT_SHA" ci/publish-image.sh "$archive" "$IMAGE" "$version" "$auth" $targets || status=1
         # The SBOMs go to the package registry with the release (cenacle-sbom/<version>/).
         for file in "$SBOM_DIR"/*.spdx.json; do
           [ -f "$file" ] || continue

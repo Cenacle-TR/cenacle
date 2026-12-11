@@ -9,6 +9,11 @@
 #
 #   publish-image.sh <oci archive> <image name> <version> <docker config dir> <target>...
 #
+# A re-run of a job whose first run pushed to the first target and then failed (a registry
+# answering 5xx) builds an image with another digest. When the first target's version tag
+# was built from this same commit (its org.opencontainers.image.revision label is
+# $REVISION), that image is published to the other targets instead of the new build.
+#
 # Needs docker; uses the pinned skopeo, cosign and syft images. Signing uses
 # no transparency log (ci/signing-config.json), so releases are verified with
 # the project's public key alone, also without Internet (docs/security).
@@ -51,6 +56,23 @@ mkdir -p "$SBOM_DIR"
 skopeo inspect --raw "oci-archive:$archive" > "$SBOM_DIR/.local"
 local_digest=$(sha256sum < "$SBOM_DIR/.local" | cut -d' ' -f1)
 rm -f "$SBOM_DIR/.local"
+source="oci-archive:$archive"
+source_tls=
+first=$1
+if [ -n "${REVISION:-}" ] && skopeo inspect --raw $src_tls "docker://$first:$version" > "$SBOM_DIR/.remote" 2>/dev/null; then
+  remote_digest=$(sha256sum < "$SBOM_DIR/.remote" | cut -d' ' -f1)
+  if [ "$remote_digest" != "$local_digest" ]; then
+    revision=$(skopeo inspect --config $src_tls "docker://$first:$version" |
+      jq -r '.config.Labels["org.opencontainers.image.revision"] // empty')
+    if [ "$revision" = "$REVISION" ]; then
+      echo "$first:$version is this commit's image from an earlier run: publishing that one"
+      source="docker://$first@sha256:$remote_digest"
+      source_tls=$src_tls
+      local_digest=$remote_digest
+    fi
+  fi
+fi
+rm -f "$SBOM_DIR/.remote"
 status=0
 for target in "$@"; do
   # A version tag that exists already must be this very image (a re-run);
@@ -71,8 +93,8 @@ for target in "$@"; do
   # registry's "already there" for them, which GitLab's registry sometimes
   # gets wrong: "blob unknown to registry").
   for tag in "$version" "$minor"; do
-    skopeo copy --all --retry-times 3 $tls --digestfile /out/.digest \
-      "oci-archive:$archive" "docker://$target:$tag" || { pushed=; status=1; }
+    skopeo copy --all --retry-times 5 $tls ${source_tls:+--src-tls-verify=false} \
+      --digestfile /out/.digest "$source" "docker://$target:$tag" || { pushed=; status=1; }
   done
   [ -n "$signing" ] && [ -n "$pushed" ] || continue
   digest=$(cat "$SBOM_DIR/.digest")

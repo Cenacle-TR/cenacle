@@ -22,7 +22,7 @@ const script = scriptWith('open');
 const locked = scriptWith('locked');
 
 function fakeGitHub() {
-  const state = { releases: [], nextId: 1, requests: [] };
+  const state = { releases: [], nextId: 1, requests: [], failUploads: 0 };
   const server = createServer(async (req, res) => {
     const chunks = [];
     for await (const c of req) chunks.push(c);
@@ -48,6 +48,14 @@ function fakeGitHub() {
     ) {
       const release = state.releases.find((r) => r.id === Number(m[1]));
       const id = state.nextId++;
+      // GitHub failing half-way: a broken asset stays behind under the name.
+      if (state.failUploads > 0) {
+        state.failUploads--;
+        release.assets.push({ id, name: url.searchParams.get('name'), size: 0, state: 'starter' });
+        return send(500, { message: 'Server Error' });
+      }
+      if (release.assets.some((a) => a.name === url.searchParams.get('name')))
+        return send(422, { message: 'Validation Failed', errors: [{ code: 'already_exists' }] });
       const asset = {
         id,
         name: url.searchParams.get('name'),
@@ -70,6 +78,13 @@ function fakeGitHub() {
       const asset = state.releases.flatMap((r) => r.assets).find((a) => a.id === Number(m[1]));
       res.writeHead(200);
       return res.end(asset.data);
+    }
+    if (
+      (m = url.pathname.match(/^\/repos\/Cenacle-TR\/cenacle\/releases\/(\d+)$/)) &&
+      req.method === 'GET'
+    ) {
+      const release = state.releases.find((r) => r.id === Number(m[1]));
+      return release ? send(200, release) : send(404, { message: 'Not Found' });
     }
     if (
       (m = url.pathname.match(/^\/repos\/Cenacle-TR\/cenacle\/releases\/(\d+)$/)) &&
@@ -99,6 +114,7 @@ function run(url, args, env = {}, path = script) {
           GITHUB_API_URL: url,
           GITHUB_UPLOAD_URL: url,
           GITHUB_RELEASE_TOKEN: 'test',
+          GITHUB_RELEASE_RETRY_MS: '10',
           CI_COMMIT_TAG: 'v1.0.0',
           CI_COMMIT_SHA: 'abc123',
           PUBLIC_SOURCE: 'https://github.com/Cenacle-TR/cenacle.git',
@@ -224,6 +240,21 @@ test('while public publishing is locked nothing reaches GitHub, token or not', a
       assert.match(r.out, /locked/);
     }
     assert.deepEqual(gh.state.requests, []);
+  } finally {
+    gh.server.close();
+  }
+});
+
+test('an upload that fails half-way is tried again over the broken asset it left', async () => {
+  const gh = await fakeGitHub();
+  try {
+    const [sbom] = files({ 'cenacle-proxy-1.0.0-linux-amd64.spdx.json': '{"spdx":1}' });
+    gh.state.failUploads = 2;
+    const { code, out } = await run(gh.url, ['upload', sbom]);
+    assert.equal(code, 0, out);
+    const assets = gh.state.releases[0].assets;
+    assert.equal(assets.length, 1);
+    assert.equal(assets[0].data, '{"spdx":1}');
   } finally {
     gh.server.close();
   }

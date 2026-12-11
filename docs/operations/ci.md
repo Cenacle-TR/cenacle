@@ -185,8 +185,13 @@ GitLab's registry with `blob unknown to registry`: buildkit skips platform manif
 the registry reports as present, and the registry then rejected the index that
 referenced them. A failure on one registry no longer stops the push to the other, nor
 signing the image there. A version tag that already exists is never overwritten: the job
-fails unless the registry already holds exactly this image (a re-run of the same
-pipeline). The minor tag (`0.40`) moves with every release.
+fails unless the registry already holds exactly this image. A re-run of a job builds an
+image with another digest (the build's provenance differs), so when the GitLab registry
+already holds the version from this commit (its `org.opencontainers.image.revision` label),
+the re-run publishes that image to the other registries instead of the new build: a job
+that stopped at a ghcr.io or GitHub error (1.0.0-rc.2) can simply be retried. Uploads to a
+GitHub release are tried again over a half-uploaded file. The minor tag (`0.40`) moves with
+every release.
 
 ## Releasing
 
