@@ -58,7 +58,7 @@ func VerifyControl(public ed25519.PublicKey, raw string, now time.Time) (Control
 	if len(raw) > 8192 || strings.Count(raw, ".") != 2 || len(public) != ed25519.PublicKeySize {
 		return c, ErrAdmission
 	}
-	signed, err := jose.ParseSigned(raw, []jose.SignatureAlgorithm{jose.EdDSA})
+	signed, err := jose.ParseSignedCompact(raw, []jose.SignatureAlgorithm{jose.EdDSA})
 	if err != nil || len(signed.Signatures) != 1 {
 		return c, ErrAdmission
 	}

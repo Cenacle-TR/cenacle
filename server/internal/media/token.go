@@ -110,7 +110,7 @@ func (t *Tokens) Redeem(ctx context.Context, token, nodeGeneration string) (Gran
 	if len(token) > 4096 || strings.Count(token, ".") != 2 || len(t.Public) != ed25519.PublicKeySize || t.KeyID == "" || t.Issuer == "" || t.Store == nil {
 		return Grant{}, ErrAdmission
 	}
-	signed, err := jose.ParseSigned(token, []jose.SignatureAlgorithm{jose.EdDSA})
+	signed, err := jose.ParseSignedCompact(token, []jose.SignatureAlgorithm{jose.EdDSA})
 	if err != nil || len(signed.Signatures) != 1 {
 		return Grant{}, ErrAdmission
 	}

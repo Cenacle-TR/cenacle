@@ -11,13 +11,13 @@ BIN_DIR        := $(CURDIR)/.bin
 
 # Pinned tool versions (verified against upstream releases).
 SQLC_VERSION          := 1.31.1
-GOLANGCI_LINT_VERSION := 2.15.0
+GOLANGCI_LINT_VERSION := 2.16.0
 GO_LICENSES_VERSION   := v2.0.1
-GOVULNCHECK_VERSION   := v1.9.0
-OAPI_CODEGEN_VERSION  := v2.8.0
-HELM_VERSION          := 4.3.1
+GOVULNCHECK_VERSION   := v1.11.0
+OAPI_CODEGEN_VERSION  := v2.9.0
+HELM_VERSION          := 4.3.3
 KUBE_LINTER_VERSION   := v0.8.3
-SHELLCHECK_VERSION    := 0.11.0
+SHELLCHECK_VERSION    := 0.12.0
 
 # License policy for Go modules (see docs/adr/0001-monorepo-and-tooling.md).
 GO_ALLOWED_LICENSES := MIT,ISC,BSD-2-Clause,BSD-3-Clause,Apache-2.0,MPL-2.0,0BSD,Unlicense

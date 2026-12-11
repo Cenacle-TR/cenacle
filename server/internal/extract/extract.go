@@ -269,7 +269,8 @@ func pageText(ctx context.Context, b *strings.Builder, page pdf.Page, content pd
 				if m := font.Key("ToUnicode"); font.IsNull() {
 					// an unknown font: codes as they are
 				} else if m.Kind() != pdf.Stream || func() bool { _, ok := streamSize(m, maxCMap); return ok }() {
-					e = (pdf.Font{V: font}).Encoder()
+					f := pdf.Font{V: font}
+					e = f.Encoder()
 				}
 				encoders[name] = e
 			}
