@@ -181,23 +181,27 @@ so verifying needs only the public key and the registry — also without Interne
   the key that comes with them (`cenacle-linux.asc`, kept for package managers):
 
   ```sh
-  sudo rpm --import deploy/cenacle-linux.asc && rpm -K Cenacle-0.99.0-x86_64.rpm
+  sudo rpm --import deploy/cenacle-linux.asc && rpm -K Cenacle-1.0.0-x86_64.rpm
   gpg --import deploy/cenacle-linux.asc && gpg --verify SHA256SUMS.asc SHA256SUMS
   ```
 
-- **Rebuilding an image yourself (0.99.1):** the images are reproducible: built from the
+- **Rebuilding an image yourself:** the images are reproducible: built from the
   release's tag, with the commit's time as every file's time, they come out bit for bit the
   same, so anyone can check that a published image holds exactly the released source:
 
   ```sh
-  git checkout v0.99.1
-  docker buildx build --no-cache -f server/Dockerfile --build-arg VERSION=0.99.1 \
+  git checkout v1.0.0
+  docker buildx build --no-cache -f server/Dockerfile --build-arg VERSION=1.0.0 \
     --build-arg SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" --platform linux/amd64 \
     --label org.opencontainers.image.title=cenacle-server \
     --label org.opencontainers.image.licenses=AGPL-3.0-only \
-    --label org.opencontainers.image.version=0.99.1 \
+    --label org.opencontainers.image.version=1.0.0 \
+    --label org.opencontainers.image.revision="$(git rev-parse HEAD)" \
     --provenance=false --output type=oci,dest=server.tar,rewrite-timestamp=true .
   ```
+
+  Images up to 1.0.0-rc.2 carry no `org.opencontainers.image.revision` label: rebuild those
+  without that line.
 
   The digest of the linux/amd64 image in `server.tar` (its `index.json`) matches the one the
   published index names for linux/amd64 (`docker buildx imagetools inspect <image>`). The

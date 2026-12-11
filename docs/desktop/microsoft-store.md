@@ -52,7 +52,7 @@ Windows 11 installs an unsigned MSIX for testing when its publisher carries Micr
 `desktop/`, after `electron-builder --win`), then, as an administrator:
 
 ```powershell
-Add-AppxPackage -Path .\Cenacle-0.99.0-x64.msix -AllowUnsigned
+Add-AppxPackage -Path .\Cenacle-1.0.0-x64.msix -AllowUnsigned
 ```
 
 Do not submit that package: the Store needs the publisher from Partner Center.
