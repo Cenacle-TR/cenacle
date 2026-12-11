@@ -235,7 +235,7 @@ export function CustomThemeEditor({
               draft[key] === o ? 'border-ring bg-accent' : 'hover:bg-muted',
             )}
           >
-            {t(`appearance.custom.${key}s.${o}`)}
+            {t(`appearance.custom.${String(key)}s.${String(o)}` as string)}
           </button>
         ))}
       </div>

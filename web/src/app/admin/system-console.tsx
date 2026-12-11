@@ -569,7 +569,9 @@ function NotificationsPanel() {
   };
   const group = <K extends keyof Policy>(key: K, options: Policy[K][]) => (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-sm font-semibold">{t(`console.policy.${key}`)}</legend>
+      <legend className="mb-1 text-sm font-semibold">
+        {t(`console.policy.${String(key)}` as string)}
+      </legend>
       {options.map((o) => (
         <div key={String(o)} className="flex min-h-target items-start gap-2.5 text-sm">
           <input
@@ -585,10 +587,10 @@ function NotificationsPanel() {
           />
           <div>
             <label htmlFor={`${key}-${o}`} className="font-medium">
-              {t(`console.policy.${key}_${o}`)}
+              {t(`console.policy.${String(key)}_${String(o)}` as string)}
             </label>
             <p id={`${key}-${o}-hint`} className="text-xs text-muted-foreground">
-              {t(`console.policy.${key}_${o}_hint`)}
+              {t(`console.policy.${String(key)}_${String(o)}_hint` as string)}
             </p>
           </div>
         </div>

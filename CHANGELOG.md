@@ -8,6 +8,21 @@ Upgrade instructions live in [docs/upgrade](docs/upgrade/README.md).
 
 ## [Unreleased]
 
+### Changed
+
+- Go 1.27.5 for the chat server, the media server and the Caddy build (`go 1.27.0`), with
+  every Go module upgraded; golangci-lint 2.16.0, govulncheck 1.11.0, oapi-codegen 2.9.0,
+  Helm 4.3.3 and ShellCheck 0.12.0. Signed media and control tokens are parsed as compact
+  JWS only.
+- Base and service images: Alpine 3.25, Node.js 26.15.0, PostgreSQL 18.7, Valkey 9.2.2,
+  Garage 2.6.0, ClamAV 1.5.5, Mailpit 1.35.0, Grafana 13.4.0, Loki 3.7.11, Tempo 3.1.2,
+  Prometheus 3.17.0 and Alloy 1.22.1; in CI Trivy 0.77.0, Cosign 3.1.6, Syft 1.57.2,
+  Skopeo 1.25.1, Playwright 1.65.2 and the CI image `cenacle-ci:5`.
+- JavaScript dependencies at their latest versions, among them Electron 45, i18next 27,
+  react-i18next 18, jsdom 31, @fastify/static 11 and Capacitor 9, and pnpm 12.29.0.
+  TypeScript stays at 6, ESLint at 9 and ts-mls at 1.6 until their ecosystems support the
+  next major.
+
 ## [1.0.0-rc.2] - 2026-12-10
 
 The same product as 1.0.0-rc.1, whose release pipeline stopped at a test before publishing
