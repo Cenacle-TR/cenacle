@@ -14,9 +14,9 @@ job="${CI_JOB_ID:-local}"
 label="cenacle-ci-job=$job"
 # PostgreSQL with pgvector, as the stack runs it (built once; layers are cached).
 PG_IMAGE=cenacle-ci-postgres:local
-VALKEY_IMAGE=valkey/valkey:9.0.6-alpine@sha256:187679e3bd4036959631e3f03983ab2ba503ab21e6fd0454d508e909db2ee989
+VALKEY_IMAGE=valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
 AZURITE_IMAGE=mcr.microsoft.com/azure-storage/azurite:3.35.0
-MAILPIT_IMAGE=axllent/mailpit:v1.31.6@sha256:23fe39e81bde596a918000b3135c0f85dc8bb4c9ea6be274b051143f3e300387
+MAILPIT_IMAGE=axllent/mailpit:v1.35.0@sha256:e8e223dffcee725fc0e54371980e4c640a8994bcc38426a381f71988ef0749ec
 PASSWORD=ci-only-password
 
 wait_healthy() {

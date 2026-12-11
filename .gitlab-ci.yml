@@ -17,7 +17,7 @@ workflow:
       variables:
         # Release pipelines run in a CI image built afresh for them (ci-image);
         # bump with CI_IMAGE below.
-        CI_IMAGE: cenacle-ci:4-release
+        CI_IMAGE: cenacle-ci:5-release
   auto_cancel:
     on_new_commit: interruptible
 
@@ -25,17 +25,17 @@ stages: [prepare, lint, test, licenses, build]
 
 variables:
   # Bump when ci/image/Dockerfile changes; the prepare stage builds it once.
-  CI_IMAGE: cenacle-ci:4
+  CI_IMAGE: cenacle-ci:5
   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
-  TRIVY_IMAGE: aquasec/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222
-  BINFMT_IMAGE: tonistiigi/binfmt:qemu-v10.0.4@sha256:8f58e6214f4cc9dc83ce8f5acad1ece508eb6b20e696a8c1e9f274481982c541
-  SKOPEO_IMAGE: quay.io/skopeo/stable:v1.22.2@sha256:2b7d76dde38c5924e1945348840c58786fc192201f2fd545832e58b53d26f7b8
+  TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  BINFMT_IMAGE: tonistiigi/binfmt:qemu-v10.2.3@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
+  SKOPEO_IMAGE: quay.io/skopeo/stable:v1.25.1@sha256:c5902f010284019d678d13c2b2b191a001681667702d27b2a26cd0413457992d
   # Signing releases (with the project's key, CI/CD variables COSIGN_KEY and
   # COSIGN_PASSWORD) and their SBOMs; docs/security/README.md says how to verify.
-  COSIGN_IMAGE: ghcr.io/sigstore/cosign/cosign:v3.1.4@sha256:0f06154836d2de34f887a5c273506d52ca43edaa1d9e53e6510fa78a48f69c2d
+  COSIGN_IMAGE: ghcr.io/sigstore/cosign/cosign:v3.1.6@sha256:7d08ec40d6f6fd9ced81a498c367ee6d4dd90d73218f58a791f78661bdbef769
   # The buildx builders' BuildKit, by digest rather than whatever the CI engine has tagged.
-  BUILDKIT_IMAGE: moby/buildkit:buildx-stable-1@sha256:cec9f139f45e93c5c69c60f8b07cfad9f43f4ef6b6a6cd917527fea5ff2e3dea
-  SYFT_IMAGE: anchore/syft:v1.54.1@sha256:3eb5379ba7b409c3f4069b686110527af0c47df993fa5c10d13e7cf34f49b1aa
+  BUILDKIT_IMAGE: moby/buildkit:buildx-stable-1@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
+  SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
   # Where releases are published for everyone (GitHub's registry, the project's
   # account there), besides the project's own registry: the one place to change
   # when the account changes (docs/operations/ci.md). Published only when public
@@ -57,7 +57,7 @@ variables:
   ELECTRON_BUILDER_CACHE: $CACHE_ROOT/electron-builder
   MAKEMSIX_CACHE: $CACHE_ROOT/makemsix
   # The desktop app's packaging image (Node.js, Wine for the Windows installer).
-  DESKTOP_BUILDER_IMAGE: electronuserland/builder:22-wine-10.26@sha256:7e725c402e1a950b901263107da1c63afae9a2db02d5eed97102bd68f0decb59
+  DESKTOP_BUILDER_IMAGE: electronuserland/builder:24-wine-10.26@sha256:f3a8d451994c881d0972e7b1846ee4d4fdc15eb41fc6b1f350b38cbf99ca90fe
   PNPM_STORE: $CACHE_ROOT/pnpm-store
   FORCE_COLOR: '1'
   GIT_DEPTH: '50'
@@ -82,7 +82,7 @@ default:
 # ------------------------------------------------------------- prepare ---
 ci-image:
   stage: prepare
-  image: docker:29.9.2-cli@sha256:5e6baf67325a79f64ed3bed6863954d5e05d0f3d4e57cbdb14809346814bbfdb
+  image: docker:29.10.2-cli@sha256:04cbc2724f4e80bad1647a05ba727c85e1dc6f48a75022438d5865a593109798
   script:
     # Release pipelines build their image from this commit with nothing cached
     # (base images pulled by digest) and pass its ID on; the release jobs check
@@ -212,14 +212,14 @@ test-e2e-browsers:
   needs: [lint-js]
   rules:
     - if: $CI_COMMIT_TAG =~ /^v/
-  image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:47b510dd9230bf0b9bfc9b20102241e577ea7a99334ab4c3ca19f19770e9b8ea
+  image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
   timeout: 1h
   variables:
     E2E_BROWSERS: all
     # The image's own browsers, not the cache of the other jobs' Chromium.
     PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
   script:
-    - npm install -g --prefix /usr/local "pnpm@12.14.0"
+    - npm install -g --prefix /usr/local "pnpm@12.29.0"
     - pnpm install --frozen-lockfile --store-dir "$PNPM_STORE" --filter "@cenacle/web..."
     - pnpm --filter @cenacle/web exec playwright test --project=firefox --project=webkit --workers=4
   artifacts:
@@ -421,7 +421,7 @@ desktop:
   image: $DESKTOP_BUILDER_IMAGE
   timeout: 1h
   script:
-    - npm install -g --prefix /usr/local "pnpm@12.14.0"
+    - npm install -g --prefix /usr/local "pnpm@12.29.0"
     - pnpm install --frozen-lockfile --store-dir "$PNPM_STORE" --filter "@cenacle/desktop..."
     - pnpm --filter @cenacle/desktop build
     - cd desktop

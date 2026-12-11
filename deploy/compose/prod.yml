@@ -299,7 +299,7 @@ services:
 
   valkey:
     <<: *hardening
-    image: valkey/valkey:9.0.6-alpine@sha256:187679e3bd4036959631e3f03983ab2ba503ab21e6fd0454d508e909db2ee989
+    image: valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
     user: '999:1000'
     read_only: true
     command:
@@ -322,7 +322,7 @@ services:
 
   # Files. The data volume is given to Garage's non-root user first.
   garage-volume:
-    image: valkey/valkey:9.0.6-alpine@sha256:187679e3bd4036959631e3f03983ab2ba503ab21e6fd0454d508e909db2ee989
+    image: valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
     restart: 'no'
     security_opt: [no-new-privileges:true]
     cap_drop: [ALL]
@@ -335,7 +335,7 @@ services:
 
   garage:
     <<: *hardening
-    image: dxflrs/garage:v2.4.1@sha256:9c96caa2612d3411acc5b0e6701fb238dbfba33e533a6d7d3d811a4b12d0d020
+    image: dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
     user: '10003:10003'
     read_only: true
     command: [/garage, server, --single-node, --default-bucket]
@@ -363,7 +363,7 @@ services:
   clamav:
     <<: *hardening
     profiles: [clamav]
-    image: clamav/clamav:1.5.4@sha256:bda39705e291105049c3936e2803ac90b955172af8030f94f05dce1252df6c6d
+    image: clamav/clamav:1.5.5@sha256:cc5dfc094ba3afcec914ce00a860e9263d24ac6625131fc69c943cdd2bae5f56
     # The entrypoint prepares its directories and drops to the clamav user.
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
     volumes:

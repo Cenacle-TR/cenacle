@@ -233,7 +233,7 @@ access, but they age (it warns after seven days). In air-gapped networks bring n
 regularly, in one of two ways:
 
 - **Copy them.** On a connected machine:
-  `docker run --rm -v $PWD/clamav-db:/var/lib/clamav clamav/clamav:1.5.4 freshclam --foreground --stdout`
+  `docker run --rm -v $PWD/clamav-db:/var/lib/clamav clamav/clamav:1.5.5 freshclam --foreground --stdout`
   (about 110 MB). Move `clamav-db/` to the host, then
   `docker compose -f prod.yml --env-file .env.prod cp ./clamav-db/. clamav:/var/lib/clamav/`
   and `docker compose -f prod.yml --env-file .env.prod exec clamav clamdscan --reload`.

@@ -6,14 +6,14 @@
 # desktop app's tests (Electron under a virtual display). The browser itself
 # is downloaded into the CI cache by the jobs. Bump CI_IMAGE in .gitlab-ci.yml
 # when this file changes.
-FROM docker:29.9.2-cli@sha256:5e6baf67325a79f64ed3bed6863954d5e05d0f3d4e57cbdb14809346814bbfdb AS docker
+FROM docker:29.10.2-cli@sha256:04cbc2724f4e80bad1647a05ba727c85e1dc6f48a75022438d5865a593109798 AS docker
 
-FROM golang:1.26.11-trixie@sha256:9d04cecbc3a5e9781700b86e19d52cb120f13a4bd201f5efb35de29e4c25ba1d
+FROM golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c
 
 ARG NODE=26.13.0
 ARG NODE_SHA256=d28a96af6c38596f6d9d97c0ee531c13d238d757742387d1928de822d959e997
-ARG PNPM=12.14.0
-ARG PLAYWRIGHT=1.64.1
+ARG PNPM=12.29.0
+ARG PLAYWRIGHT=1.65.2
 
 LABEL cenacle.ci.keep="true"
 

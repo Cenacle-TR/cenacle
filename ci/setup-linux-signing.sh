@@ -13,7 +13,7 @@
 set -eu
 : "${GITLAB_URL:?}" "${GITLAB_PROJECT:?}" "${GITLAB_TOKEN:?}"
 # The desktop packaging image (.gitlab-ci.yml), which has GnuPG.
-GPG_IMAGE=${GPG_IMAGE:-electronuserland/builder:22-wine-10.26@sha256:7e725c402e1a950b901263107da1c63afae9a2db02d5eed97102bd68f0decb59}
+GPG_IMAGE=${GPG_IMAGE:-electronuserland/builder:24-wine-10.26@sha256:f3a8d451994c881d0972e7b1846ee4d4fdc15eb41fc6b1f350b38cbf99ca90fe}
 root=$(cd "$(dirname "$0")/.." && pwd)
 project=$(printf '%s' "$GITLAB_PROJECT" | sed 's#/#%2F#g')
 api="$GITLAB_URL/api/v4/projects/$project"

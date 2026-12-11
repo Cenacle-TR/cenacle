@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # PostgreSQL (the same Alpine image as the stack, with pgvector) with WAL-G (Apache-2.0) for
 # continuous archiving. WAL-G is built from source as a static binary.
-FROM --platform=$BUILDPLATFORM golang:1.26.11-alpine3.24@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS walg
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine3.25@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1 AS walg
 ARG WALG_VERSION=v3.0.9
 RUN apk add --no-cache git
 RUN git clone --depth 1 --branch "$WALG_VERSION" https://github.com/wal-g/wal-g /src
@@ -18,7 +18,7 @@ RUN --mount=type=cache,target=/root/go/pkg/mod --mount=type=cache,target=/root/.
     -o /out/wal-g ./main/pg
 
 # pgvector, as in deploy/compose/postgres/Dockerfile (keep the two the same).
-FROM postgres:18.6-alpine3.24@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5 AS pgvector
+FROM postgres:18.7-alpine3.25@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58 AS pgvector
 ARG PGVECTOR_VERSION=0.8.7
 ARG PGVECTOR_SHA256=cac0b10c360f05b2d521200105ba3697e773d4cd3731f5a915a7e37ebe0bea85
 RUN apk add --no-cache --virtual .build build-base curl
@@ -28,7 +28,7 @@ RUN curl -fsSL -o /tmp/pgvector.tar.gz "https://github.com/pgvector/pgvector/arc
 WORKDIR /src
 RUN make OPTFLAGS='' with_llvm=no && make install with_llvm=no DESTDIR=/out
 
-FROM postgres:18.6-alpine3.24@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5
+FROM postgres:18.7-alpine3.25@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
 # Upgrading takes the fixes released after the base image (e.g. zlib, 2026-11-06).
 # gosu only steps down from root, and this image runs as postgres already.
 RUN apk upgrade --no-cache && rm -f /var/log/apk.log /usr/local/bin/gosu
