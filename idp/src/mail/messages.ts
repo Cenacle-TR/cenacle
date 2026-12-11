@@ -17,7 +17,7 @@ const TEXTS = {
     testSubject: 'Cenacle ID deneme e-postası',
     hello: 'Merhaba {name},',
     testBody:
-      'Bu, {issuer} adresindeki Cenacle ID’den gönderilen bir deneme e-postasıdır. E-posta çalışıyor: parola sıfırlama, davet ve oturum açma bildirimleri kişilere ulaşabilir.',
+      'Bu, {issuer} adresindeki Cenacle ID’den gönderilen bir deneme e-postasıdır. E-posta çalışıyor: parola sıfırlama, davet ve giriş bildirimleri kişilere ulaşabilir.',
     footer: 'Bu e-postayı Cenacle ID yöneticisi istediği için aldınız.',
   },
 } satisfies Record<Locale, Record<string, string>>;

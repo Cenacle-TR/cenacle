@@ -907,7 +907,7 @@
   },
   "groups": {
     "title": "Dizin grupları",
-    "workspaceHint": "Bu Cenacle ID gruplarındaki kişiler, oturum açtıklarında ve dizin değiştiğinde seçtiğiniz rolle çalışma alanına katılır.",
+    "workspaceHint": "Bu Cenacle ID gruplarındaki kişiler, giriş yaptıklarında ve dizin değiştiğinde seçtiğiniz rolle çalışma alanına katılır.",
     "group": "Grup",
     "role": "Rol",
     "add": "Grubu ekle",
@@ -1557,7 +1557,7 @@
   },
   "oauth": {
     "title": "{{app}} sizin adınıza işlem yapabilsin mi?",
-    "as": "{{name}} olarak oturum açtınız.",
+    "as": "{{name}} olarak giriş yaptınız.",
     "may": "Uygulama şunları yapabilir",
     "back": "Ardından tarayıcınız {{origin}} adresine döner.",
     "revoke": "Uygulamanın erişimini istediğiniz zaman Ayarlar → Bağlı uygulamalar'dan kaldırabilirsiniz.",
@@ -1594,7 +1594,7 @@
   "tokens": {
     "what": "API'yi kendi araçlarınızla kullanın",
     "whatHint": "Kişisel erişim belirteci, betiklerinizin ve araçlarınızın Cenacle API'sini sizin adınıza çağırmasını sağlar: sizin gördüğünüzü görürler ve izin verirseniz sizin adınıza işlem yaparlar.",
-    "never": "Belirteç hiçbir zaman oturum açmaz, cihazlarınızı ya da belirteçlerinizi yönetmez, şifreleme anahtarlarına ya da görüşmelere erişmez ve yönetici olsanız bile sunucuyu yönetmez.",
+    "never": "Belirteç hiçbir zaman giriş yapmaz, cihazlarınızı ya da belirteçlerinizi yönetmez, şifreleme anahtarlarına ya da görüşmelere erişmez ve yönetici olsanız bile sunucuyu yönetmez.",
     "copy": "Kopyala",
     "copied": "Kopyalandı",
     "new": "Belirteç oluştur",
@@ -3542,7 +3542,7 @@
     "personalTokens": {
       "title": "Kişisel erişim belirteçleri",
       "allow": "Kişilerin kişisel erişim belirteci oluşturmasına izin ver",
-      "hint": "Kişiler kendi betikleri ve araçları için belirteç oluşturur; bunlar API'de onların adına çalışır ama hiçbir zaman oturum açmaz, belirteç yönetmez ya da sunucuyu yönetmez. Misafirler oluşturamaz. Bunu kapatmak bütün kişisel belirteçleri hemen durdurur."
+      "hint": "Kişiler kendi betikleri ve araçları için belirteç oluşturur; bunlar API'de onların adına çalışır ama hiçbir zaman giriş yapmaz, belirteç yönetmez ya da sunucuyu yönetmez. Misafirler oluşturamaz. Bunu kapatmak bütün kişisel belirteçleri hemen durdurur."
     },
     "assistants": {
       "title": "Asistanlar (MCP)",
@@ -3572,7 +3572,7 @@
         "none": "Şifresiz, ağınızın içinde (genellikle 25 numaralı port)"
       },
       "username": "Hesap",
-      "usernameHint": "Sunucu oturum açma istemiyorsa boş bırakın.",
+      "usernameHint": "Sunucu kimlik doğrulama istemiyorsa boş bırakın.",
       "password": "Parola",
       "passwordHint": "Kaydedildikten sonra bir daha gösterilmez.",
       "passwordKept": "Kayıtlı bir parola var. Yalnızca değiştirmek için yenisini yazın.",
@@ -3781,8 +3781,8 @@
     },
     "desktop": {
       "title": "Masaüstü uygulaması",
-      "hint": "Masaüstü uygulamasıyla oturum açmış cihazlar, sürümlerine göre: bir güncellemeden sonra yeni sürüm, uygulama sunucuya yeniden bağlandığında burada görünür.",
-      "none": "Masaüstü uygulamasıyla oturum açmış cihaz yok.",
+      "hint": "Masaüstü uygulamasıyla giriş yapılmış cihazlar, sürümlerine göre: bir güncellemeden sonra yeni sürüm, uygulama sunucuya yeniden bağlandığında burada görünür.",
+      "none": "Masaüstü uygulamasıyla giriş yapılmış cihaz yok.",
       "unknown": "Bilinmeyen sürüm",
       "devices_one": "{{count}} cihaz",
       "devices_other": "{{count}} cihaz",

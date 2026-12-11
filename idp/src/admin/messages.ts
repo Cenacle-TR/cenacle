@@ -284,13 +284,13 @@ const tr: AdminMessages = {
     accounts: 'Hesaplar',
     directories: 'Dizinler',
     providers: 'Kimlik sağlayıcıları',
-    signIn: 'Oturum açma',
+    signIn: 'Giriş',
     mail: 'E-posta',
     back: 'Hesabınıza dönün',
   },
   mail: {
     title: 'E-posta',
-    lead: 'Cenacle ID’nin e-posta gönderdiği posta sunucusu: parola sıfırlama, davet ve oturum açma bildirimleri. Yalnızca gönderim için açılmış bir hesap kullanın, örneğin kimlik@sirketiniz.com.',
+    lead: 'Cenacle ID’nin e-posta gönderdiği posta sunucusu: parola sıfırlama, davet ve giriş bildirimleri. Yalnızca gönderim için açılmış bir hesap kullanın, örneğin kimlik@sirketiniz.com.',
     managed:
       'Posta sunucusunu sunucu ayarları (IDP_SMTP_HOST) belirliyor: {host}, port {port}. Değişikliği orada yapın.',
     off: 'Posta sunucusu tanımlı değil: Cenacle ID e-posta göndermiyor.',
@@ -303,7 +303,7 @@ const tr: AdminMessages = {
     tls: 'Baştan TLS (genellikle 465 numaralı port)',
     none: 'Şifresiz, ağınızın içinde (genellikle 25 numaralı port). Hesap kullanılmaz: parola şifresiz gönderilmemeli.',
     username: 'Hesap',
-    usernameHint: 'Sunucu oturum açma istemiyorsa boş bırakın.',
+    usernameHint: 'Sunucu kimlik doğrulama istemiyorsa boş bırakın.',
     usernamePlaceholder: 'kimlik@sirketiniz.com',
     password: 'Parola',
     passwordHint: 'Şifreli saklanır ve bir daha gösterilmez.',
@@ -330,18 +330,18 @@ const tr: AdminMessages = {
     },
   },
   signIn: {
-    title: 'Oturum açma politikası',
-    lead: 'Kişilerin Cenacle’a nasıl oturum açtığı. Herkes bu sayfalarda, dizin ya da Cenacle ID kullanıcı adı ve parolasıyla oturum açar.',
+    title: 'Giriş politikası',
+    lead: 'Kişilerin Cenacle’a nasıl giriş yaptığı. Herkes bu sayfalarda, dizin ya da Cenacle ID kullanıcı adı ve parolasıyla giriş yapar.',
     twoStep: 'İki adımlı doğrulamayı zorunlu tut',
     twoStepHint:
-      'Kişiler parolalarından sonra doğrulama uygulamasındaki kodu girer. Kurmamış olanlar bir sonraki oturum açışlarında kurar ve kurtarma kodlarını alır. Telefonunu kaybeden birinin doğrulamasını yöneticiler sıfırlayabilir.',
+      'Kişiler parolalarından sonra doğrulama uygulamasındaki kodu girer. Kurmamış olanlar bir sonraki girişlerinde kurar ve kurtarma kodlarını alır. Telefonunu kaybeden birinin doğrulamasını yöneticiler sıfırlayabilir.',
     passkeys: 'Geçiş anahtarlarına izin ver',
     passkeysHint:
-      'Kişiler hesap sayfalarında geçiş anahtarı ekleyebilir ve parola ile kod yerine onunla oturum açabilir. Varsayılan olarak kapalı.',
+      'Kişiler hesap sayfalarında geçiş anahtarı ekleyebilir ve parola ile kod yerine onunla giriş yapabilir. Varsayılan olarak kapalı.',
     providersHint:
-      'Başka kimlik sağlayıcılarıyla tek oturum açma (OpenID Connect, SAML), Kimlik sağlayıcıları bölümüne bir sağlayıcı ekleyene kadar kapalıdır.',
+      'Başka kimlik sağlayıcılarıyla tek noktadan giriş (OpenID Connect, SAML), Kimlik sağlayıcıları bölümüne bir sağlayıcı ekleyene kadar kapalıdır.',
     save: 'Politikayı kaydet',
-    saved: 'Oturum açma politikası kaydedildi. Bir sonraki oturum açmada geçerli olur.',
+    saved: 'Giriş politikası kaydedildi. Bir sonraki girişte geçerli olur.',
   },
   accounts: {
     title: 'Hesaplar',
@@ -376,11 +376,11 @@ const tr: AdminMessages = {
   deleteAccount: {
     title: 'Hesabı sil',
     lead: '{name} adlı kişinin hesabı silinsin mi? Bu geri alınamaz.',
-    what: 'Adı, adresi, fotoğrafları, grupları, geçiş anahtarları, iki adımlı doğrulaması ve oturum açma geçmişi Cenacle ID’den kaldırılır ve kişinin her yerdeki oturumu kapatılır. Bir dakika içinde Cenacle kişiyi devre dışı bırakır ve oturumlarını sonlandırır; mesajları kalır. Denetim kaydı olayları tutar, ancak hesabın adresleri olmadan.',
+    what: 'Adı, adresi, fotoğrafları, grupları, geçiş anahtarları, iki adımlı doğrulaması ve giriş geçmişi Cenacle ID’den kaldırılır ve kişinin her yerdeki oturumu kapatılır. Bir dakika içinde Cenacle kişiyi devre dışı bırakır ve oturumlarını sonlandırır; mesajları kalır. Denetim kaydı olayları tutar, ancak hesabın adresleri olmadan.',
     directory:
-      'Bu hesap bir dizinden geliyor. Kişi dizinde kaldıkça (ve filtresinden geçtikçe) bir sonraki eşitleme veya kişinin bir sonraki oturum açışı, yeni bir kimlikle yeni bir hesap oluşturur. Kişiyi dışarıda tutmak için önce dizinden çıkarın ya da hesabı silmek yerine devre dışı bırakın.',
+      'Bu hesap bir dizinden geliyor. Kişi dizinde kaldıkça (ve filtresinden geçtikçe) bir sonraki eşitleme veya kişinin bir sonraki girişi, yeni bir kimlikle yeni bir hesap oluşturur. Kişiyi dışarıda tutmak için önce dizinden çıkarın ya da hesabı silmek yerine devre dışı bırakın.',
     provider:
-      'Bu hesap bir kimlik sağlayıcısında oturum açıyor. Kişinin orada bir sonraki oturum açışı, yeni bir kimlikle yeni bir hesap oluşturur; SCIM ile hesap sağlayan bir sağlayıcı da hesabı kendiliğinden yeniden oluşturabilir. Kişiyi dışarıda tutmak için önce sağlayıcıdan çıkarın ya da hesabı silmek yerine devre dışı bırakın.',
+      'Bu hesap bir kimlik sağlayıcısıyla giriş yapıyor. Kişinin oradan bir sonraki girişi, yeni bir kimlikle yeni bir hesap oluşturur; SCIM ile hesap sağlayan bir sağlayıcı da hesabı kendiliğinden yeniden oluşturabilir. Kişiyi dışarıda tutmak için önce sağlayıcıdan çıkarın ya da hesabı silmek yerine devre dışı bırakın.',
     exportFirst: 'Kişinin verileri önce dışa aktarılabilir.',
     export: 'Verileri dışa aktar',
     confirmLabel: 'Onaylamak için {value} yazın',
@@ -515,7 +515,7 @@ const tr: AdminMessages = {
       'Kayıtlı sırrı korumak için boş bırakın. Yayıncıyı veya istemci kimliğini değiştirirseniz yeniden girin.',
     scopes: 'Kapsamlar',
     groupsClaim: 'Gruplar talebi',
-    entryPoint: 'Çoklu oturum açma URL’si (HTTP-Redirect)',
+    entryPoint: 'Tek noktadan giriş URL’si (HTTP-Redirect)',
     idpEntityId: 'Kimlik sağlayıcısının varlık kimliği (yayımcı)',
     idpCert: 'Kimlik sağlayıcısının imzalama sertifika(lar)ı (PEM)',
     attributes: 'Öznitelikler',

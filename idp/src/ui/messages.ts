@@ -200,7 +200,7 @@ const tr: Messages = {
   productName: 'Cenacle ID',
   skipToContent: 'İçeriğe geç',
   language: 'Dil',
-  notice: { title: 'Oturum açmadan önce', accept: 'Okudum, kabul ediyorum' },
+  notice: { title: 'Giriş yapmadan önce', accept: 'Okudum, kabul ediyorum' },
   footer: {
     product: "Cenacle ID, kuruluşunuzun Cenacle'ı için giriş",
     help: 'Giriş yapamıyor musunuz? BT ekibinize başvurun.',
@@ -312,7 +312,7 @@ const tr: Messages = {
     codesContinue: 'Kodları sakladım, devam et',
     twoStepRequired: 'Kurumunuz iki adımlı doğrulamayı zorunlu tutuyor; açık kalır.',
     setupRequired:
-      'Kurumunuz iki adımlı doğrulamayı zorunlu tutuyor. Devam etmek için bir kez kurun; her oturum açışta uygulamadaki kodu gireceksiniz.',
+      'Kurumunuz iki adımlı doğrulamayı zorunlu tutuyor. Devam etmek için bir kez kurun; her girişte uygulamadaki kodu gireceksiniz.',
     turnOffTitle: 'İki adımlı doğrulama kapatılsın mı?',
     turnOffBody:
       'Giriş için yalnızca parolanız yeterli olacak. Kurtarma kodlarınız çalışmaz olur. Onaylamak için güncel bir kod girin.',
@@ -321,7 +321,7 @@ const tr: Messages = {
     activity: 'Son etkinlikler',
     yourData: 'Verileriniz',
     yourDataBody:
-      'Cenacle ID’nin sizin hakkınızda tuttuklarını indirin: hesabınız, fotoğraflarınız, gruplarınız, geçiş anahtarlarınız ve oturum açma geçmişiniz, JSON satırlarından oluşan bir dosya olarak. Parolalar, kodlar ve anahtarlar asla içinde olmaz. Mesajlarınız ve dosyalarınız Cenacle’da indirilir.',
+      'Cenacle ID’nin sizin hakkınızda tuttuklarını indirin: hesabınız, fotoğraflarınız, gruplarınız, geçiş anahtarlarınız ve giriş geçmişiniz, JSON satırlarından oluşan bir dosya olarak. Parolalar, kodlar ve anahtarlar asla içinde olmaz. Mesajlarınız ve dosyalarınız Cenacle’da indirilir.',
     downloadData: 'Verilerimi indir',
     noActivity: 'Henüz etkinlik yok.',
     passkeys: 'Geçiş anahtarları',
@@ -370,7 +370,7 @@ const tr: Messages = {
       'admin.directory.synced': 'Bir dizin eşitlendi',
       'admin.provider.created': 'Bir kimlik sağlayıcısı eklendi',
       'admin.provider.updated': 'Kimlik sağlayıcısı ayarları değiştirildi',
-      'admin.sign_in_policy.changed': 'Oturum açma politikası değiştirildi',
+      'admin.sign_in_policy.changed': 'Giriş politikası değiştirildi',
     } as Record<string, string>,
     administration: 'Yönetim',
     enabledNotice: 'İki adımlı doğrulama açık.',

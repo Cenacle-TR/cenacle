@@ -18,6 +18,7 @@ managed as i18n keys; English is the default language, Turkish has equal quality
 | Undo                 | Undo                            | Geri al                               | `glossary.undo`, `ui:undo.action`         |                                               |
 | Identity server      | Cenacle ID                      | Cenacle ID                            | —                                         | Product name of the IdP in the UI             |
 | Sign in              | Sign in / Sign out              | Giriş yap / Çıkış yap                 | `auth.continue`, `auth.signOut`           | Never "log in" / "oturum aç"                  |
+| Single sign-on       | Single sign-on                  | Tek noktadan giriş                    | —                                         | Never "tek/çoklu oturum açma"                 |
 | Session              | Session                         | Oturum                                | —                                         | "Your session has ended"                      |
 | Announcement channel | Announcement channel            | Duyuru kanalı                         | `channels.kinds.announcement`             | Only admins post                              |
 | Join / Leave         | Join / Leave channel            | Katıl / Kanaldan ayrıl                | `channels.join`, `channels.leave`         | Leaving shows "Undo", no confirmation         |
