@@ -8,6 +8,8 @@ Upgrade instructions live in [docs/upgrade](docs/upgrade/README.md).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-12
+
 ### Changed
 
 - Go 1.27.5 for the chat server, the media server and the Caddy build (`go 1.27.0`), with
@@ -2204,7 +2206,8 @@ First skeleton release. Nothing user-facing beyond a shell with placeholder data
 
 - Baseline release; the database migration history starts here.
 
-[Unreleased]: https://github.com/Cenacle-TR/cenacle/compare/v1.0.0-rc.2...HEAD
+[Unreleased]: https://github.com/Cenacle-TR/cenacle/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Cenacle-TR/cenacle/compare/v1.0.0-rc.2...v1.0.0
 [1.0.0-rc.2]: https://github.com/Cenacle-TR/cenacle/compare/v1.0.0-rc.1...v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/Cenacle-TR/cenacle/compare/v0.99.5...v1.0.0-rc.1
 [0.99.5]: https://github.com/Cenacle-TR/cenacle/compare/v0.99.4...v0.99.5
