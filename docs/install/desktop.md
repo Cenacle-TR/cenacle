@@ -6,7 +6,7 @@ off. macOS follows later. Design: [ADR 0033](../adr/0033-desktop-app.md).
 
 ## Getting the files
 
-From 1.0.0 on, every release (`v*` tag) builds the app in CI and publishes it on
+From 1.0 on, every release (`v*` tag) builds the app in CI and publishes it on
 [GitHub Releases](https://github.com/Cenacle-TR/cenacle/releases), on the page of the
 release (`v<version>`), together with the SBOMs of the images:
 
@@ -37,7 +37,7 @@ a volume claim set as `web.downloadsClaim`). With the GitHub CLI and cosign, fro
 directory of your Cenacle checkout (for `deploy/cosign.pub`):
 
 ```sh
-v=1.0.0
+v=1.0.2
 mkdir "desktop-$v" && cd "desktop-$v"
 gh release download "v$v" --repo Cenacle-TR/cenacle --pattern '*' --skip-existing
 cosign verify-blob --key ../deploy/cosign.pub --insecure-ignore-tlog \

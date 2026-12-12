@@ -20,10 +20,10 @@ is installed (the product's upgrade code never changes).
 ## Installing silently
 
 ```bat
-msiexec /i Cenacle-1.0.0-x64.msi /qn /l*v cenacle-install.log
+msiexec /i Cenacle-1.0.2-x64.msi /qn /l*v cenacle-install.log
 ```
 
-Uninstall with `msiexec /x Cenacle-1.0.0-x64.msi /qn`. With Intune, add the MSI as a
+Uninstall with `msiexec /x Cenacle-1.0.2-x64.msi /qn`. With Intune, add the MSI as a
 **line-of-business app**; with Configuration Manager, as an application with the MSI's product
 code (detection). The MSI creates a Start menu and a desktop shortcut and registers
 `cenacle://` links.
@@ -106,12 +106,12 @@ export CSC_LINK=/secure/codesign.pfx CSC_KEY_PASSWORD='…'
 ./node_modules/.bin/electron-builder --config electron-builder.signed.yml --win --x64 --publish never
 node scripts/msi.mjs          # needs wixl (apt install wixl)
 osslsigncode sign -pkcs12 "$CSC_LINK" -pass "$CSC_KEY_PASSWORD" -h sha256 \
-  -t http://timestamp.example.com -in release/Cenacle-1.0.0-x64.msi \
-  -out release/Cenacle-1.0.0-x64-signed.msi
+  -t http://timestamp.example.com -in release/Cenacle-1.0.2-x64.msi \
+  -out release/Cenacle-1.0.2-x64-signed.msi
 ```
 
 On Windows, sign the MSI with
-`signtool sign /fd SHA256 /tr <your timestamp server> /td SHA256 /f codesign.pfx /p … Cenacle-1.0.0-x64.msi`.
+`signtool sign /fd SHA256 /tr <your timestamp server> /td SHA256 /f codesign.pfx /p … Cenacle-1.0.2-x64.msi`.
 With a key in a hardware module (HSM) use its signing tool or `osslsigncode`'s PKCS#11 options
 instead of a `.pfx` file.
 
@@ -125,7 +125,7 @@ export MSIX_PUBLISHER='CN=Example Ltd, O=Example Ltd, C=TR'
 MAKEMSIX="$(sh scripts/makemsix.sh)" node scripts/msix.mjs
 ```
 
-then on Windows `signtool sign /fd SHA256 /a /f codesign.pfx /p … Cenacle-1.0.0-x64.msix`.
+then on Windows `signtool sign /fd SHA256 /a /f codesign.pfx /p … Cenacle-1.0.2-x64.msix`.
 Deploy the certificate to the computers' Trusted People store (an Intune certificate profile)
 and the package as a line-of-business app.
 

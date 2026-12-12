@@ -146,7 +146,7 @@ so verifying needs only the public key and the registry — also without Interne
 
   ```sh
   cosign verify --key deploy/cosign.pub --insecure-ignore-tlog \
-    ghcr.io/cenacle-tr/cenacle-server:1.0.0
+    ghcr.io/cenacle-tr/cenacle-server:1.0.2
   ```
 
   (`--insecure-ignore-tlog` only says there is no transparency log to check.)
@@ -159,7 +159,7 @@ so verifying needs only the public key and the registry — also without Interne
     ghcr.io/cenacle-tr/cenacle-server@sha256:<digest of linux/amd64>
   ```
 
-  From 1.0.0 on, the same SBOMs are published with each release on
+  From 1.0 on, the same SBOMs are published with each release on
   [GitHub Releases](https://github.com/Cenacle-TR/cenacle/releases) as
   `cenacle-<image>-<version>-linux-<arch>.spdx.json`. The images
   also carry BuildKit's own SBOM and provenance attestations
@@ -181,7 +181,7 @@ so verifying needs only the public key and the registry — also without Interne
   the key that comes with them (`cenacle-linux.asc`, kept for package managers):
 
   ```sh
-  sudo rpm --import deploy/cenacle-linux.asc && rpm -K Cenacle-1.0.0-x86_64.rpm
+  sudo rpm --import deploy/cenacle-linux.asc && rpm -K Cenacle-1.0.2-x86_64.rpm
   gpg --import deploy/cenacle-linux.asc && gpg --verify SHA256SUMS.asc SHA256SUMS
   ```
 
@@ -190,12 +190,12 @@ so verifying needs only the public key and the registry — also without Interne
   same, so anyone can check that a published image holds exactly the released source:
 
   ```sh
-  git checkout v1.0.0
-  docker buildx build --no-cache -f server/Dockerfile --build-arg VERSION=1.0.0 \
+  git checkout v1.0.2
+  docker buildx build --no-cache -f server/Dockerfile --build-arg VERSION=1.0.2 \
     --build-arg SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" --platform linux/amd64 \
     --label org.opencontainers.image.title=cenacle-server \
     --label org.opencontainers.image.licenses=AGPL-3.0-only \
-    --label org.opencontainers.image.version=1.0.0 \
+    --label org.opencontainers.image.version=1.0.2 \
     --label org.opencontainers.image.revision="$(git rev-parse HEAD)" \
     --provenance=false --output type=oci,dest=server.tar,rewrite-timestamp=true .
   ```

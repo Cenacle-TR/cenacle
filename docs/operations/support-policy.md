@@ -1,7 +1,7 @@
 # Releases and support
 
 This page says which Cenacle versions receive fixes, for how long, and how to move from one
-supported version to the next. It applies from 1.0.0 on; before that only the latest 0.x
+supported version to the next. It applies from 1.0 on; before that only the latest 0.x
 release was supported.
 
 ## Two kinds of release
@@ -18,7 +18,7 @@ year, from one ESR to the next. Others follow the feature releases.
 
 | Version | Kind    | Released | Supported until                          |
 | ------- | ------- | -------- | ---------------------------------------- |
-| 1.0     | ESR     | 1.0.0    | 12 months after 1.0.0                    |
+| 1.0     | ESR     | 1.0.2    | 12 months after 1.0.2                    |
 | 1.x     | feature | 1.x.0    | one month after the next feature release |
 
 The table grows with each release; the [changelog](../../CHANGELOG.md) names each ESR.

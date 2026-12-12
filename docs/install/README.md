@@ -28,13 +28,13 @@ This guide covers a single-host installation with Docker Compose
 
 ## Installing with install.sh
 
-`install.sh` does the steps of the next section on one host. Each release from 1.0.0 on
+`install.sh` does the steps of the next section on one host. Each release from 1.0 on
 carries it on [GitHub Releases](https://github.com/Cenacle-TR/cenacle/releases), with the
 deployment files (`cenacle-compose-<version>.tar.gz`) and the signed checksums. Download,
 verify, then run it; do not pipe a download into a shell:
 
 ```sh
-v=1.0.0
+v=1.0.2
 base=https://github.com/Cenacle-TR/cenacle/releases/download/v$v
 mkdir "cenacle-$v" && cd "cenacle-$v"
 curl -fLO "$base/install.sh" -O "$base/cenacle-compose-$v.tar.gz" \
@@ -129,8 +129,8 @@ turned on get no preview.
 Before the first start, both host names need DNS records (Things to know, 3).
 
 Images come from GitHub's container registry, `ghcr.io/cenacle-tr` (`CENACLE_IMAGE_PREFIX`).
-From 1.0.0 the repository and the registry are public: `git clone` and `docker pull` need no
-sign-in. Release candidates before 1.0.0 are not published there: build their images from
+From 1.0 the repository and the registry are public: `git clone` and `docker pull` need no
+sign-in. Release candidates before 1.0 are not published there: build their images from
 the release tag of the source you were given (`git checkout v<version> && make images`, which names them
 `cenacle-<name>:dev`), then set `CENACLE_IMAGE_PREFIX=cenacle-` and `CENACLE_VERSION=dev`
 and skip `pull`.
