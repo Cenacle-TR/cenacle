@@ -8,11 +8,13 @@ Upgrade instructions live in [docs/upgrade](docs/upgrade/README.md).
 
 ## [Unreleased]
 
-## [1.0.1] - 2026-12-12
+## [1.0.2] - 2026-12-12
 
-1.0.0 was tagged but never published: Firefox crashed in the release
-pipeline's browser tests (Playwright 1.65.2). 1.0.1 is the same code, tested with
-Playwright 1.64.1.
+1.0.0 and 1.0.1 were tagged but never released. In 1.0.0 Firefox crashed in the
+release pipeline's browser tests (Playwright 1.65.2); 1.0.1 failed to build the
+desktop app, because pnpm 12.29 prints its warnings where the third-party notices
+script read its output. 1.0.2 is the same product, tested with Playwright 1.64.1
+and with the notices script fixed.
 
 ### Changed
 
@@ -2210,8 +2212,8 @@ First skeleton release. Nothing user-facing beyond a shell with placeholder data
 
 - Baseline release; the database migration history starts here.
 
-[Unreleased]: https://github.com/Cenacle-TR/cenacle/compare/v1.0.1...HEAD
-[1.0.1]: https://github.com/Cenacle-TR/cenacle/compare/v1.0.0-rc.2...v1.0.1
+[Unreleased]: https://github.com/Cenacle-TR/cenacle/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/Cenacle-TR/cenacle/compare/v1.0.0-rc.2...v1.0.2
 [1.0.0-rc.2]: https://github.com/Cenacle-TR/cenacle/compare/v1.0.0-rc.1...v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/Cenacle-TR/cenacle/compare/v0.99.5...v1.0.0-rc.1
 [0.99.5]: https://github.com/Cenacle-TR/cenacle/compare/v0.99.4...v0.99.5
