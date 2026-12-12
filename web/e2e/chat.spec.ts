@@ -151,6 +151,8 @@ test.describe('channels', () => {
     await page.getByRole('button', { name: 'Browse channels' }).click();
     const dialog = page.getByRole('dialog', { name: 'Channels' });
     const rows = dialog.getByTestId('directory-channel');
+    // The list loads after the dialog opens: wait for it before counting.
+    await expect(rows.nth(1)).toBeVisible();
     const total = await rows.count();
     expect(total).toBeGreaterThan(1);
     await dialog.getByRole('radio', { name: /^Not joined/ }).click();
