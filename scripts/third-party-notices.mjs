@@ -90,16 +90,18 @@ export function noticesFor(dirs, title) {
 function fromPnpm(workspacePackage, extra) {
   const out = execFileSync(
     'pnpm',
-    ['--filter', workspacePackage, 'licenses', 'list', '--json', '--prod'],
+    ['--reporter=silent', '--filter', workspacePackage, 'licenses', 'list', '--json', '--prod'],
     { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
   );
   const dirs = Object.values(JSON.parse(out || '{}'))
     .flat()
     .flatMap((p) => p.paths);
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  // The silent reporter keeps pnpm's own warnings (such as an unsupported
+  // Node engine in the desktop builder image) out of the output read here.
   const pkgDir = execFileSync(
     'pnpm',
-    ['--filter', workspacePackage, 'exec', 'node', '-p', 'process.cwd()'],
+    ['--reporter=silent', '--filter', workspacePackage, 'exec', 'node', '-p', 'process.cwd()'],
     { encoding: 'utf8', cwd: root },
   ).trim();
   const require = createRequire(join(pkgDir, 'package.json'));
