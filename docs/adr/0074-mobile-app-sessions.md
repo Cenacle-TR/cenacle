@@ -34,7 +34,7 @@ the mobile app out.
    into the app.
 4. **The pages know they are in the mobile app only for their own screens.** The web view adds
    `CenacleMobile/<version>` to its user agent; the web app then shows the sign-in page while
-   browsers are turned away, and offers *Change server*, which opens `cenacle://servers` (the
+   browsers are turned away, and offers _Change server_, which opens `cenacle://servers` (the
    app's pairing page). Faking the user agent gains a browser nothing: its session is still a
    browser's.
 5. **On launch the app opens the server it last used**; the pairing page shows only when there

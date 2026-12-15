@@ -11,8 +11,8 @@ Upgrade instructions live in [docs/upgrade](docs/upgrade/README.md).
 ### Added
 
 - Mobile app (Android): it signs in like the desktop app, with a session of its own that keeps
-  working while the web app is turned off; it opens the server it last used, and *Change
-  server* in Settings and on the sign-in page goes back to the pairing page (ADR 0074).
+  working while the web app is turned off; it opens the server it last used, and _Change
+  server_ in Settings and on the sign-in page goes back to the pairing page (ADR 0074).
 
 ### Changed
 
