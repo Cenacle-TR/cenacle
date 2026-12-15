@@ -71,7 +71,7 @@ export function RequireSession() {
             <AppearanceSync />
             <NotificationsSync />
             <DesktopBadge />
-            <div className="flex h-svh flex-col">
+            <div className="pad-safe-area flex h-svh flex-col">
               <DesktopTitleBar />
               <InstanceBanner />
               <div className="min-h-0 flex-1">

@@ -16,7 +16,7 @@ export function SigninLayout({ children, aside }: { children: ReactNode; aside: 
   return (
     <div
       className={cn(
-        'grid min-h-svh bg-panel',
+        'pad-safe-area grid min-h-svh bg-panel',
         desktop ? 'grid-rows-[auto_auto_1fr_auto]' : 'grid-rows-[auto_1fr_auto]',
       )}
     >
