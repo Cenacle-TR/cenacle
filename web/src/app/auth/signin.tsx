@@ -14,6 +14,7 @@ import { SigninLayout, SigninRecord } from './signin-layout';
 import { metaQuery, serverAddress } from './web-app';
 import { WebOffPage } from './web-off';
 import { desktop } from '../desktop/desktop';
+import { changeServer, mobile } from '../mobile/mobile';
 
 /** The theme chosen in the app for Cenacle ID's pages; none when it follows the system. */
 function useChosenTheme(): 'light' | 'dark' | undefined {
@@ -138,7 +139,10 @@ export function SigninPage() {
   if (session.data && !session.isError) return <Navigate to={returnTo} replace />;
   // The desktop app signs in in a window of its own, also while browsers are turned away.
   if (desktop) return <DesktopSignin returnTo={returnTo} />;
-  if (meta.data?.web_app === false || search.error === 'web_app_off') return <WebOffPage />;
+  // The mobile app signs in with a session of its own, also while browsers are turned away.
+  if (!mobile && (meta.data?.web_app === false || search.error === 'web_app_off')) {
+    return <WebOffPage />;
+  }
 
   return (
     <SigninLayout aside={<Steps />}>
@@ -178,6 +182,16 @@ export function SigninPage() {
         {t('auth.continue')}
       </a>
       <p className="mt-3 text-[13.5px] leading-5 text-muted-foreground">{t('auth.next')}</p>
+      {mobile && (
+        <button
+          type="button"
+          onClick={changeServer}
+          className={cn(buttonVariants({ variant: 'ghost' }), 'mt-2 self-start')}
+          data-testid="signin-change-server"
+        >
+          {t('auth.desktop.changeServer')}
+        </button>
+      )}
       <p className="mt-4 flex items-center gap-2 text-[12.5px] text-muted-foreground lg:hidden">
         <ShieldCheckIcon aria-hidden className="size-3.5" strokeWidth={1.75} />
         {t('auth.stepOf', { step: 1, count: STEPS.length })}

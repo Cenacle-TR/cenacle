@@ -44,6 +44,7 @@ import { Skeleton } from '@cenacle/ui/components/skeleton';
 import { ApiError } from '@cenacle/core/api';
 import { useSession } from './session';
 import { desktop, type DesktopPrefs } from '../desktop/desktop';
+import { changeServer, mobile } from '../mobile/mobile';
 import { WebAppPanel } from './web-app-panel';
 import { metaQuery } from './web-app';
 import { SideNavDialog } from '../shell/side-nav-dialog';
@@ -357,6 +358,28 @@ export function SettingsDialog({
                   <span className="sr-only">{t('settings.newTab')}</span>
                 </a>
               </section>
+
+              {mobile && !desktop && (
+                <section aria-labelledby="settings-app" className="flex flex-col gap-2">
+                  <h3 id="settings-app" className="text-sm font-semibold">
+                    {t('settings.thisApp')}
+                  </h3>
+                  <dl className="grid gap-0.5 rounded-[10px] border border-rule-strong bg-background px-3 py-2.5">
+                    <dt className="text-xs text-muted-foreground">{t('settings.pairedServer')}</dt>
+                    <dd className="text-sm">{window.location.host}</dd>
+                    <dt className="mt-1.5 text-xs text-muted-foreground">
+                      {t('settings.appVersion')}
+                    </dt>
+                    <dd className="text-sm">{mobile.version}</dd>
+                  </dl>
+                  <p className="text-sm text-muted-foreground">{t('settings.pairedHint')}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" onClick={changeServer}>
+                      {t('settings.changeServer')}
+                    </Button>
+                  </div>
+                </section>
+              )}
 
               {desktop && (
                 <section aria-labelledby="settings-app" className="flex flex-col gap-2">

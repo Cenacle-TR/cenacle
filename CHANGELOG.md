@@ -8,6 +8,17 @@ Upgrade instructions live in [docs/upgrade](docs/upgrade/README.md).
 
 ## [Unreleased]
 
+### Added
+
+- Mobile app (Android): it signs in like the desktop app, with a session of its own that keeps
+  working while the web app is turned off; it opens the server it last used, and *Change
+  server* in Settings and on the sign-in page goes back to the pairing page (ADR 0074).
+
+### Changed
+
+- Mobile app: Capacitor 9's Android project (Android Gradle Plugin 9.4, target SDK 37, release
+  builds minified); Android 8.0 or later. The app's version comes from `mobile/package.json`.
+
 ## [1.0.2] - 2026-12-12
 
 1.0.0 and 1.0.1 were tagged but never released. In 1.0.0 Firefox crashed in the
