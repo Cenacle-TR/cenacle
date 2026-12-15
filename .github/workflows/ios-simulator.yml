@@ -5,14 +5,15 @@
 # account kept for this (scripts/ios-simulator/shots.mjs, docs/qa/test-plan.md).
 #
 # Secrets: IOS_SIM_EMAIL, IOS_SIM_PASSWORD and IOS_SIM_TOTP (the account's
-# authenticator key). The server's address is the run's input.
+# authenticator key). The server's address is the run's input, a
+# cenacle.com.tr server: the account is kept for the project's test server.
 name: iOS simulator
 
 on:
   workflow_dispatch:
     inputs:
       server:
-        description: "The Cenacle server's address (https://…)"
+        description: "The Cenacle server's address (https://….cenacle.com.tr)"
         required: true
       device:
         description: 'The simulated iPhone'
@@ -48,7 +49,7 @@ jobs:
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid"
           # Safari must be running before safaridriver looks for it.
-          xcrun simctl openurl "$udid" about:blank
+          xcrun simctl launch "$udid" com.apple.mobilesafari
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
       - name: Start safaridriver
         run: |
@@ -63,7 +64,10 @@ jobs:
           CENACLE_TOTP: ${{ secrets.IOS_SIM_TOTP }}
           DEVICE: ${{ steps.boot.outputs.udid }}
           OUT: shots
-        run: node scripts/ios-simulator/shots.mjs
+        # The test account signs in only to the project's own servers.
+        run: |
+          [[ "$CENACLE_URL" =~ ^https://([a-z0-9-]+\.)*cenacle\.com\.tr/?$ ]] || { echo "not a cenacle.com.tr server: $CENACLE_URL"; exit 1; }
+          node scripts/ios-simulator/shots.mjs
       - name: Keep the screenshots
         if: always()
         # actions/upload-artifact v7.0.2

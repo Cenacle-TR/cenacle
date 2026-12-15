@@ -119,6 +119,16 @@ try {
   // Cenacle ID: address and password, then the authenticator's code.
   await click('[data-testid="signin-continue"]');
   await find('#email');
+  // The password goes only to this deployment's own Cenacle ID: the server's
+  // host or a sibling of it (id.example.com next to chat.example.com).
+  const id = (await url()).host;
+  const parent = server.hostname.split('.').slice(1).join('.');
+  if (
+    (await url()).protocol !== 'https:' ||
+    !(id === server.host || (parent.includes('.') && id.endsWith(`.${parent}`)))
+  ) {
+    throw new Error(`the sign-in page is not this server's Cenacle ID: ${id}`);
+  }
   await sleep(1000);
   shot('cenacle-id');
   await type('#email', env('CENACLE_EMAIL'));
@@ -126,8 +136,6 @@ try {
   await click('form:has(#password) button[type="submit"]');
   await find('#code');
   await type('#code', totp(env('CENACLE_TOTP')));
-  await sleep(500);
-  shot('two-step-code');
   await click('form:has(#code) button[type="submit"]');
   await waitFor(async () => (await url()).host === server.host, 'the return to the server');
 
