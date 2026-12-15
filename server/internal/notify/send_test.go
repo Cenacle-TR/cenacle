@@ -78,6 +78,18 @@ func TestPushSend(t *testing.T) {
 	if err := json.Unmarshal(plain, &got); err != nil || got.Body != "Merhaba" || got.Title != payload.Title {
 		t.Errorf("decrypted payload = %s (%v)", plain, err)
 	}
+	// The same notification as a declarative push message, for Safari.
+	var declared struct {
+		WebPush      int `json:"web_push"`
+		Notification struct {
+			Title, Body, Navigate, Tag string
+		} `json:"notification"`
+	}
+	if err := json.Unmarshal(plain, &declared); err != nil || declared.WebPush != 8030 ||
+		declared.Notification.Title != payload.Title || declared.Notification.Body != "Merhaba" ||
+		declared.Notification.Navigate != payload.URL || declared.Notification.Tag != "c-1" {
+		t.Errorf("declarative message = %s (%v)", plain, err)
+	}
 	gone = true
 	if err := p.Send(ctx, srv.URL+"/sub", b64(key.PublicKey().Bytes()), b64(auth), payload); !errors.Is(err, ErrGone) {
 		t.Errorf("gone subscription = %v", err)
@@ -177,4 +189,19 @@ func decryptWebPush(body []byte, ua *ecdh.PrivateKey, authSecret []byte) ([]byte
 		return nil, errors.New("no last-record delimiter")
 	}
 	return plain[:end], nil
+}
+
+// A notification without a page to open is not a declarative message (the
+// browser would refuse it); the service worker shows it from the plain fields.
+func TestPayloadDeclarativeNeedsTitleAndPage(t *testing.T) {
+	for _, p := range []Payload{{Title: "x"}, {URL: "https://chat.example/c/1"}} {
+		b, err := json.Marshal(p)
+		if err != nil || strings.Contains(string(b), "web_push") || strings.Contains(string(b), "notification") {
+			t.Errorf("%+v = %s (%v)", p, b, err)
+		}
+	}
+	b, _ := json.Marshal(Payload{Title: "x", URL: "https://chat.example/c/1"})
+	if !strings.Contains(string(b), `"title":"x"`) || !strings.Contains(string(b), `"web_push":8030`) {
+		t.Errorf("payload = %s", b)
+	}
 }

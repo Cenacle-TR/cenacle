@@ -282,6 +282,38 @@ type Payload struct {
 	ChannelID string `json:"channel_id"`
 }
 
+// declarativeVersion marks a declarative push message (Push API).
+const declarativeVersion = 8030
+
+// declarative is a declarative push message's notification: the browser
+// shows it and opens navigate when it is tapped, without the service worker.
+type declarative struct {
+	Title    string `json:"title"`
+	Body     string `json:"body,omitempty"`
+	Navigate string `json:"navigate"`
+	Tag      string `json:"tag,omitempty"`
+}
+
+// MarshalJSON sends the notification as a declarative push message as well
+// as in the plain fields. Safari (iOS 18.4 and later) shows a declarative
+// message itself, so a home screen app whose service worker iOS has stopped
+// still notifies; other browsers ignore the extra members and run the service
+// worker, and the Android app reads the plain fields.
+func (p Payload) MarshalJSON() ([]byte, error) {
+	type plain Payload
+	wire := struct {
+		plain
+		WebPush      int          `json:"web_push,omitempty"`
+		Notification *declarative `json:"notification,omitempty"`
+	}{plain: plain(p)}
+	// A declarative message needs a title and a page to open.
+	if p.Title != "" && p.URL != "" {
+		wire.WebPush = declarativeVersion
+		wire.Notification = &declarative{Title: p.Title, Body: p.Body, Navigate: p.URL, Tag: p.Tag}
+	}
+	return json.Marshal(wire)
+}
+
 // egressDoer adapts the egress client to webpush's HTTP client.
 type egressDoer struct{ c *egress.Client }
 
