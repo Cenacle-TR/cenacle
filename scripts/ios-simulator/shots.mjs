@@ -88,6 +88,14 @@ async function find(css, timeout = 30_000) {
 const click = async (css) => wd('POST', `${s}/element/${await find(css)}/click`, {});
 const type = async (css, text) => wd('POST', `${s}/element/${await find(css)}/value`, { text });
 const url = async () => new URL(await wd('GET', `${s}/url`));
+/** Fills the fields (CSS selector to value) and sends the form that holds the first one. */
+const submit = async (form, values) =>
+  wd('POST', `${s}/execute/sync`, {
+    script: `const [form, values] = arguments;
+      for (const [css, value] of Object.entries(values)) document.querySelector(css).value = value;
+      document.querySelector(form).form.requestSubmit();`,
+    args: [form, values],
+  });
 async function waitFor(test, what, timeout = 30_000) {
   const end = Date.now() + timeout;
   while (!(await test())) {
@@ -140,12 +148,12 @@ try {
   }
   await sleep(1000);
   shot('cenacle-id');
-  await type('#email', env('CENACLE_EMAIL'));
-  await type('#password', env('CENACLE_PASSWORD'));
-  await click('form:has(#password) button[type="submit"]');
+  // Synthesized taps and keys do not reliably reach the page on the runner's
+  // simulator, so the forms are filled and sent by script; the values go as
+  // arguments and never into a log.
+  await submit('#email', { '#email': env('CENACLE_EMAIL'), '#password': env('CENACLE_PASSWORD') });
   await find('#code');
-  await type('#code', totp(env('CENACLE_TOTP')));
-  await click('form:has(#code) button[type="submit"]');
+  await submit('#code', { '#code': totp(env('CENACLE_TOTP')) });
   await waitFor(async () => (await url()).host === server.host, 'the return to the server');
 
   // The app: a channel, then writing a message with the keyboard up.
