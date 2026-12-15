@@ -47,6 +47,15 @@ RUN tar xzf openssl-3.1.2.tar.gz && cd openssl-3.1.2 \
  && make -j"$(nproc)" >/dev/null \
  && make install_fips DESTDIR=/out >/dev/null
 
+# Only the provider and its configuration (with the module's checksum). CI
+# replaces this stage with the same files built once for both architectures
+# (--build-context fips-provider-files=oci-layout://…@sha256:…, pinned in
+# ci/fips-provider.digest; docs/security/fips.md), instead of compiling
+# OpenSSL under emulation for every release.
+FROM scratch AS fips-provider-files
+COPY --from=fips-provider /out/usr/local/lib/ossl-modules/fips.so /fips.so
+COPY --from=fips-provider /out/usr/local/ssl/fipsmodule.cnf /fipsmodule.cnf
+
 # Runtime: plain Alpine plus the node binary only (no npm, pnpm or yarn):
 # smaller image and smaller attack surface.
 FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS runtime
@@ -75,8 +84,8 @@ CMD ["node", "--no-turbo-fast-api-calls", "--enable-source-maps", "dist/server.j
 # The FIPS variant: node loads the FIPS provider and allows FIPS-approved
 # algorithms only (default property fips=yes); passwords use PBKDF2.
 FROM runtime AS fips
-COPY --from=fips-provider /out/usr/local/lib/ossl-modules/fips.so /usr/local/lib/ossl-modules/fips.so
-COPY --from=fips-provider /out/usr/local/ssl/fipsmodule.cnf /etc/ssl/fipsmodule.cnf
+COPY --from=fips-provider-files /fips.so /usr/local/lib/ossl-modules/fips.so
+COPY --from=fips-provider-files /fipsmodule.cnf /etc/ssl/fipsmodule.cnf
 COPY idp/fips/openssl.cnf /etc/ssl/cenacle-fips.cnf
 ENV OPENSSL_CONF=/etc/ssl/cenacle-fips.cnf \
     OPENSSL_MODULES=/usr/local/lib/ossl-modules

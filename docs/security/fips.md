@@ -35,6 +35,20 @@ the module v1.0.0.
 - Cenacle ID's OpenSSL allows approved algorithms only (`default_properties = fips=yes`):
   signing keys, cookies, TOTP and key encryption use them already.
 
+## How the image is built
+
+`idp/Dockerfile` compiles the provider from the validated 3.1.2 sources (`make install_fips`,
+which also writes `fipsmodule.cnf` with the module's checksum) in the `fips-provider` stage,
+and `fips-provider-files` keeps only those two files. Anyone building the image from source
+gets that compile.
+
+The release pipeline does not compile it again for every release (under emulation for arm64
+that takes about 40 minutes). The manual `fips-provider` job builds `fips-provider-files` once
+for amd64 and arm64, and the digest it prints is pinned in `ci/fips-provider.digest`; image
+builds then pass `--build-context fips-provider-files=oci-layout://…@<digest>`, which BuildKit
+accepts only when the content matches that digest. Change the stage, run the job again and
+pin the new digest; until then the images compile the provider themselves.
+
 ## Outside the module boundary
 
 - **End-to-end encryption with device keys** runs in browsers and the desktop app with

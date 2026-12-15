@@ -268,6 +268,30 @@ licenses:
     - make licenses
 
 # --------------------------------------------------------------- build ---
+# OpenSSL's FIPS provider (validated 3.1.2 sources) for amd64 and arm64, built
+# once instead of under emulation in every release. Run it by hand on main when
+# the provider's stage in idp/Dockerfile changes, then pin the digest it prints
+# in ci/fips-provider.digest (docs/security/fips.md).
+fips-provider:
+  stage: build
+  needs:
+    - job: ci-image
+      artifacts: true
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
+  timeout: 2h
+  script:
+    - export BUILDER="cenacle-fips-provider-$CI_JOB_ID"
+    - docker run --privileged --rm "$BINFMT_IMAGE" --install arm64 >/dev/null
+    - docker buildx create --name "$BUILDER" --driver docker-container --driver-opt network=host
+      --driver-opt "image=$BUILDKIT_IMAGE" >/dev/null
+    - digest="$(ci/fips-provider.sh build)"
+    - echo "pin in ci/fips-provider.digest $digest"
+  after_script:
+    - docker buildx rm "cenacle-fips-provider-$CI_JOB_ID" >/dev/null 2>&1 || true
+
 # Every pipeline builds and scans the images (amd64); a v* tag also builds
 # arm64 and publishes both to the project's registry, but only after every
 # check above has passed.
@@ -325,16 +349,21 @@ images:
             --driver-opt "image=$BUILDKIT_IMAGE" >/dev/null
       fi
     - export VERSION="${CI_COMMIT_TAG:-$CI_COMMIT_SHA}"
+    # idp-fips: OpenSSL's FIPS provider as built once by the fips-provider job, taken
+    # only by the digest pinned in ci/fips-provider.digest (else compiled here).
+    - FIPS_CONTEXT=""; if [ "$IMAGE" = idp-fips ]; then FIPS_CONTEXT="$(ci/fips-provider.sh args)"; fi; export FIPS_CONTEXT
     # Reproducible: the runner checks out with umask 0000 and keeps the times
     # of earlier checkouts; files get the modes and times of a fresh clone
     # (umask 022, the commit's time as the build clamps it).
     - find . -path ./.git -prune -o ! -type l -exec chmod go-w {} +
     - git ls-files -z | xargs -0 touch -h -d "@$(git log -1 --format=%ct)"
   script:
-    - docker buildx build --builder "$BUILDER" -f "$DOCKERFILE" --build-arg VERSION="$VERSION" ${BUILD_ARGS:-}
+    - docker buildx build --builder "$BUILDER" -f "$DOCKERFILE" --build-arg VERSION="$VERSION" ${BUILD_ARGS:-} ${FIPS_CONTEXT}
       --platform linux/amd64 --load -t "cenacle-$IMAGE:ci"
       $CACHE_FROM --cache-to "type=local,dest=$BUILDX_CACHE.new,mode=max" .
     - rm -rf "$BUILDX_CACHE" && mv "$BUILDX_CACHE.new" "$BUILDX_CACHE"
+    # The long-lived builders keep their own cache too: bounded, or it fills the CI disk.
+    - '[ -n "${CI_COMMIT_TAG:-}" ] || docker buildx prune --builder "$BUILDER" --force --max-used-space 30gb >/dev/null'
     # The image runs as non-root.
     - user="$(docker inspect -f '{{.Config.User}}' "cenacle-$IMAGE:ci")" && echo "user=$user"
     - case "$user" in ''|root|0|0:*) echo "image must not run as root"; exit 1;; esac
@@ -357,7 +386,7 @@ images:
         # with this commit (vcs:revision), not the address CI cloned from.
         git remote set-url origin "$PUBLIC_SOURCE"
         # The layer cache here is the one the amd64 build above just wrote.
-        docker buildx build --builder "$BUILDER" -f "$DOCKERFILE" --build-arg VERSION="$version" ${BUILD_ARGS:-} \
+        docker buildx build --builder "$BUILDER" -f "$DOCKERFILE" --build-arg VERSION="$version" ${BUILD_ARGS:-} ${FIPS_CONTEXT} \
           --build-arg SOURCE_DATE_EPOCH="$epoch" \
           --platform linux/amd64,linux/arm64 \
           --label org.opencontainers.image.title="cenacle-$IMAGE" \

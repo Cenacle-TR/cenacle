@@ -98,6 +98,14 @@ tags; `CI_COMMIT_REF_PROTECTED`) apart from the others as far as a pipeline can:
 - buildx builders are per trust level (`cenacle-protected-true`, `cenacle-protected-false`);
   a release (`v*` tag) builds with a builder of its own, removed after the job, starts with
   no layer cache from any earlier pipeline, and runs BuildKit by digest (`BUILDKIT_IMAGE`).
+- The one exception to "no earlier layers" is OpenSSL's FIPS provider for `idp-fips`: the
+  manual `fips-provider` job on `main` builds it once for amd64 and arm64 into an OCI layout
+  under `/cache/protected-true/fips-provider`, and releases take it from there only by the
+  digest pinned in `ci/fips-provider.digest` (a reviewed commit). Content with any other
+  digest is refused; without the pin or the layout the image compiles the provider itself
+  (about 40 minutes under emulation). See [FIPS](../security/fips.md#how-the-image-is-built).
+- The long-lived builders (`cenacle-protected-*`) are pruned to 30 GB after each image build;
+  BuildKit's own cache otherwise grows until the CI disk is full.
 - A release builds its CI image afresh from the tagged commit (`--pull --no-cache`, as
   `cenacle-ci:<n>-release`) and passes on the image's ID; the jobs that use the signing keys
   (`images` on tags, `desktop-sign`) stop unless they run in exactly that image
@@ -124,7 +132,16 @@ Run daily on the CI host (it cleans the CI engine only, never the host's Docker)
 docker exec cenacle-ci-docker-1 docker -H unix:///run/ci-docker/docker.sock container prune -f --filter until=24h
 docker exec cenacle-ci-docker-1 docker -H unix:///run/ci-docker/docker.sock image prune -af --filter until=168h --filter 'label!=cenacle.ci.keep'
 find /var/lib/cenacle-ci/cache/protected-*/buildx -mindepth 1 -maxdepth 1 -mtime +14 -exec rm -rf {} +
+# BuildKit's cache in the long-lived builders, bounded (the jobs prune too).
+for b in $(docker exec cenacle-ci-docker-1 docker -H unix:///run/ci-docker/docker.sock ps --format '{{.Names}}' --filter name=buildx_buildkit_cenacle-protected-); do
+  docker exec cenacle-ci-docker-1 docker -H unix:///run/ci-docker/docker.sock exec "$b" buildctl prune --keep-storage 30000
+done
 ```
+
+A release's builder (`cenacle-release-<job>`) is removed when its job ends; one left behind by
+a cancelled job can be removed with its volume
+(`docker rm -f buildx_buildkit_cenacle-release-<job>` and
+`docker volume rm buildx_buildkit_cenacle-release-<job>_state` in the CI engine).
 
 The caches of 0.99.1 and earlier (`/var/lib/cenacle-ci/cache/{go,golangci,ms-playwright,electron,electron-builder,makemsix,pnpm-store,trivy,buildx}`)
 are no longer used and can be removed, as can the old shared builder

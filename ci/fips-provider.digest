@@ -1,0 +1,2 @@
+# The OCI index digest of idp/Dockerfile's fips-provider-files stage (amd64 and arm64), as the
+# fips-provider job prints it (docs/security/fips.md). Empty: the images compile the provider.
