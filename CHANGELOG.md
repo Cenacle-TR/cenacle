@@ -49,6 +49,10 @@ Upgrade instructions live in [docs/upgrade](docs/upgrade/README.md).
   with a current web view.
 - Dialogs taller than the screen (the call's preview on an iPhone, for one) scroll inside
   instead of running off the screen with their buttons out of reach.
+- Android app: a `cenacle://open` link with `.` or `..` in its path can no longer reach the
+  server's API or WebSocket; only servers the app signed in to count as its servers (a site a
+  page leads to no longer gets the app's links or notifications); notifications show which
+  server sent them, and signing out takes them away and stops that server's notifications.
 
 ## [1.0.2] - 2026-12-12
 
