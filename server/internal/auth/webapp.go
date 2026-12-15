@@ -69,12 +69,17 @@ func (wa *WebApp) set(ctx context.Context, on bool) error {
 
 // WebAppGate turns browsers away while the web app is off: requests signed
 // in with the session cookie get 403 web_app_off and lose the cookie. Bearer
-// tokens (desktop and mobile apps, bots) are not affected.
+// tokens (desktop app, bots) and the cookie of a session handed to an app
+// (the mobile app's web view, ADR 0074) are not affected.
 func WebAppGate(wa *WebApp, c Cookies) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			// The app reads /api/meta to learn that it is off.
 			if _, fromCookie := credentials(r, c); !fromCookie || r.URL.Path == "/api/meta" {
+				next.ServeHTTP(w, r)
+				return
+			}
+			if p, ok := PrincipalFrom(r.Context()); ok && p.Session.App {
 				next.ServeHTTP(w, r)
 				return
 			}

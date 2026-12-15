@@ -222,7 +222,10 @@ func (h *Handlers) AuthCallback(w http.ResponseWriter, r *http.Request, params a
 		return
 	}
 
-	principal, err := h.finishSignIn(ctx, params, f, h.clientInfo(r))
+	client := h.clientInfo(r)
+	// The session of a desktop or mobile sign-in belongs to the app (ADR 0074).
+	client.App = f.Desktop != ""
+	principal, err := h.finishSignIn(ctx, params, f, client)
 	if err != nil {
 		code := signinFailed
 		var unavailable errUnavailable

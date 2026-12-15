@@ -2642,7 +2642,9 @@ export interface paths {
      * The desktop app's session for the code of its sign-in
      * @description Exchanges the one-time code of a desktop sign-in (valid for a minute)
      *     with the verifier of the challenge given at `/api/auth/login?desktop=`.
-     *     The session token is sent as `Authorization: Bearer` from then on.
+     *     The desktop app sends the session token as `Authorization: Bearer`; the
+     *     mobile app puts it in its web view's session cookie. Either way the
+     *     session keeps working while the web app is turned off (ADR 0074).
      */
     post: operations['desktopToken'];
     delete?: never;
@@ -14867,11 +14869,11 @@ export interface operations {
         /** @description Path inside the app to open after sign-in (default `/`). */
         return_to?: string;
         /**
-         * @description Sign-in of the desktop app, in its own window: the S256 challenge
-         *     (base64url, 43 characters) of a verifier the app keeps. Instead of a
-         *     cookie, the sign-in ends at `/desktop/signed-in?code=<code>`, which the
-         *     app exchanges at `POST /api/auth/desktop/token`. Allowed while the web
-         *     app is turned off.
+         * @description Sign-in of the desktop or mobile app: the S256 challenge (base64url,
+         *     43 characters) of a verifier the app keeps. Instead of a cookie, the
+         *     sign-in ends at `/desktop/signed-in?code=<code>`, which the app
+         *     exchanges at `POST /api/auth/desktop/token`. Allowed while the web app
+         *     is turned off; the session belongs to the app (ADR 0074).
          */
         desktop?: string;
         /**

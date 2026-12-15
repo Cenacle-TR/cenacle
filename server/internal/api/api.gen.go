@@ -6941,11 +6941,11 @@ type LoginParams struct {
 	// ReturnTo Path inside the app to open after sign-in (default `/`).
 	ReturnTo *string `form:"return_to,omitempty" json:"return_to,omitempty"`
 
-	// Desktop Sign-in of the desktop app, in its own window: the S256 challenge
-	// (base64url, 43 characters) of a verifier the app keeps. Instead of a
-	// cookie, the sign-in ends at `/desktop/signed-in?code=<code>`, which the
-	// app exchanges at `POST /api/auth/desktop/token`. Allowed while the web
-	// app is turned off.
+	// Desktop Sign-in of the desktop or mobile app: the S256 challenge (base64url,
+	// 43 characters) of a verifier the app keeps. Instead of a cookie, the
+	// sign-in ends at `/desktop/signed-in?code=<code>`, which the app
+	// exchanges at `POST /api/auth/desktop/token`. Allowed while the web app
+	// is turned off; the session belongs to the app (ADR 0074).
 	Desktop *string `form:"desktop,omitempty" json:"desktop,omitempty"`
 
 	// Theme The theme the person chose in the app, so that Cenacle ID's pages

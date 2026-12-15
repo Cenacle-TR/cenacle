@@ -13,9 +13,9 @@ import (
 )
 
 const createSession = `-- name: CreateSession :one
-INSERT INTO sessions (user_id, token_hash, expires_at, user_agent, ip_address, idp_sid)
-VALUES ($1, $2, $3, $4, $5, $6)
-RETURNING id, user_id, token_hash, created_at, last_seen_at, expires_at, user_agent, ip_address, idp_sid
+INSERT INTO sessions (user_id, token_hash, expires_at, user_agent, ip_address, idp_sid, app)
+VALUES ($1, $2, $3, $4, $5, $6, $7)
+RETURNING id, user_id, token_hash, created_at, last_seen_at, expires_at, user_agent, ip_address, idp_sid, app
 `
 
 type CreateSessionParams struct {
@@ -25,6 +25,7 @@ type CreateSessionParams struct {
 	UserAgent string      `json:"user_agent"`
 	IpAddress string      `json:"ip_address"`
 	IdpSid    string      `json:"idp_sid"`
+	App       bool        `json:"app"`
 }
 
 func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) (Session, error) {
@@ -35,6 +36,7 @@ func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) (S
 		arg.UserAgent,
 		arg.IpAddress,
 		arg.IdpSid,
+		arg.App,
 	)
 	var i Session
 	err := row.Scan(
@@ -47,6 +49,7 @@ func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) (S
 		&i.UserAgent,
 		&i.IpAddress,
 		&i.IdpSid,
+		&i.App,
 	)
 	return i, err
 }
@@ -215,7 +218,7 @@ func (q *Queries) DeleteUserSession(ctx context.Context, arg DeleteUserSessionPa
 }
 
 const getActiveSession = `-- name: GetActiveSession :one
-SELECT s.id, s.user_id, s.token_hash, s.created_at, s.last_seen_at, s.expires_at, s.user_agent, s.ip_address, s.idp_sid, u.id, u.auth_service, u.auth_data, u.email, u.email_verified, u.display_name, u.created_at, u.updated_at, u.last_login_at, u.is_admin, u.is_bot, u.username, u.directory_role, u.deactivated_at, u.avatar_id, u.avatar_from_directory, u.directory_photo, u.timezone, u.show_last_seen, u.last_seen_at, u.status_emoji, u.status_text, u.status_expires_at, u.recent_statuses, u.username_from_directory, u.terms_accepted_id, u.share_read_receipts, u.guest_link_id, u.ooo_from, u.ooo_until, u.ooo_message, u.language
+SELECT s.id, s.user_id, s.token_hash, s.created_at, s.last_seen_at, s.expires_at, s.user_agent, s.ip_address, s.idp_sid, s.app, u.id, u.auth_service, u.auth_data, u.email, u.email_verified, u.display_name, u.created_at, u.updated_at, u.last_login_at, u.is_admin, u.is_bot, u.username, u.directory_role, u.deactivated_at, u.avatar_id, u.avatar_from_directory, u.directory_photo, u.timezone, u.show_last_seen, u.last_seen_at, u.status_emoji, u.status_text, u.status_expires_at, u.recent_statuses, u.username_from_directory, u.terms_accepted_id, u.share_read_receipts, u.guest_link_id, u.ooo_from, u.ooo_until, u.ooo_message, u.language
 FROM sessions s
 JOIN users u ON u.id = s.user_id
 WHERE s.token_hash = $1
@@ -259,6 +262,7 @@ func (q *Queries) GetActiveSession(ctx context.Context, arg GetActiveSessionPara
 		&i.Session.UserAgent,
 		&i.Session.IpAddress,
 		&i.Session.IdpSid,
+		&i.Session.App,
 		&i.User.ID,
 		&i.User.AuthService,
 		&i.User.AuthData,
@@ -296,7 +300,7 @@ func (q *Queries) GetActiveSession(ctx context.Context, arg GetActiveSessionPara
 }
 
 const listUserSessions = `-- name: ListUserSessions :many
-SELECT s.id, s.user_id, s.token_hash, s.created_at, s.last_seen_at, s.expires_at, s.user_agent, s.ip_address, s.idp_sid FROM sessions s JOIN users u ON u.id = s.user_id
+SELECT s.id, s.user_id, s.token_hash, s.created_at, s.last_seen_at, s.expires_at, s.user_agent, s.ip_address, s.idp_sid, s.app FROM sessions s JOIN users u ON u.id = s.user_id
 WHERE s.user_id = $1
   AND s.expires_at > now()
   AND s.last_seen_at > now() - CASE WHEN u.directory_role = 'guest' THEN $2::interval ELSE $3::interval END
@@ -338,6 +342,7 @@ func (q *Queries) ListUserSessions(ctx context.Context, arg ListUserSessionsPara
 			&i.UserAgent,
 			&i.IpAddress,
 			&i.IdpSid,
+			&i.App,
 		); err != nil {
 			return nil, err
 		}

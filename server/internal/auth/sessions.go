@@ -72,6 +72,8 @@ type Principal struct {
 type ClientInfo struct {
 	UserAgent string
 	IP        string
+	// App: the session is handed to the desktop or mobile app (ADR 0074).
+	App bool
 }
 
 // maxUserAgent bounds what is stored per session.
@@ -138,6 +140,7 @@ func (s *Sessions) create(ctx context.Context, userID pgtype.UUID, client Client
 		UserAgent: client.userAgent(),
 		IpAddress: client.IP,
 		IdpSid:    idpSID,
+		App:       client.App,
 	})
 	if err != nil {
 		return "", store.Session{}, fmt.Errorf("create session: %w", err)

@@ -1,6 +1,6 @@
 -- name: CreateSession :one
-INSERT INTO sessions (user_id, token_hash, expires_at, user_agent, ip_address, idp_sid)
-VALUES (@user_id, @token_hash, @expires_at, @user_agent, @ip_address, @idp_sid)
+INSERT INTO sessions (user_id, token_hash, expires_at, user_agent, ip_address, idp_sid, app)
+VALUES (@user_id, @token_hash, @expires_at, @user_agent, @ip_address, @idp_sid, @app)
 RETURNING *;
 
 -- name: GetActiveSession :one

@@ -10,6 +10,8 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/Cenacle-TR/cenacle/server/internal/auth"
 )
 
 func (e *env) desktopToken(code, verifier string) (*http.Response, map[string]any) {
@@ -62,6 +64,12 @@ func TestDesktopSignIn(t *testing.T) {
 	bearer := http.Header{"Authorization": {"Bearer " + out["token"].(string)}}
 	if res, body := e.do(&http.Client{}, http.MethodGet, "/api/session", bearer); res.StatusCode != http.StatusOK {
 		t.Fatalf("desktop session = %d %s", res.StatusCode, body)
+	}
+	// The mobile app carries the same session in its web view's cookie (ADR 0074).
+	name := auth.Cookies{Secure: strings.HasPrefix(e.app.URL, "https:")}.SessionName()
+	cookie := http.Header{"Cookie": {name + "=" + out["token"].(string)}}
+	if res, body := e.do(&http.Client{}, http.MethodGet, "/api/session", cookie); res.StatusCode != http.StatusOK {
+		t.Fatalf("app session in a cookie = %d %s", res.StatusCode, body)
 	}
 	// Browsers stay turned away.
 	if got := signinError(t, e.signIn(newClient(t), "/api/auth/login")); got != "web_app_off" {

@@ -1239,6 +1239,7 @@ type Session struct {
 	UserAgent  string      `json:"user_agent"`
 	IpAddress  string      `json:"ip_address"`
 	IdpSid     string      `json:"idp_sid"`
+	App        bool        `json:"app"`
 }
 
 type SharedChannel struct {
