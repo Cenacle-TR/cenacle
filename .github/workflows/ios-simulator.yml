@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# The web app in Safari on an iPhone simulator, on GitHub's Mac runners (the
+# simulator runs only on Apple hardware): signs in to a server and keeps the
+# device's screenshots as an artifact. Run by hand; it needs a server and an
+# account kept for this (scripts/ios-simulator/shots.mjs, docs/qa/test-plan.md).
+#
+# Secrets: IOS_SIM_EMAIL, IOS_SIM_PASSWORD and IOS_SIM_TOTP (the account's
+# authenticator key). The server's address is the run's input.
+name: iOS simulator
+
+on:
+  workflow_dispatch:
+    inputs:
+      server:
+        description: "The Cenacle server's address (https://…)"
+        required: true
+      device:
+        description: 'The simulated iPhone'
+        required: false
+        default: 'iPhone 16'
+
+permissions:
+  contents: read
+
+jobs:
+  safari:
+    name: Safari on an iPhone
+    # Xcode 16 and its iOS 18 simulator: safaridriver finds no simulator in
+    # Xcode 27, which replaced Simulator.app.
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Boot the iPhone
+        id: boot
+        env:
+          DEVICE_NAME: ${{ inputs.device }}
+        run: |
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json, os, sys
+          name = os.environ["DEVICE_NAME"]
+          devices = json.load(sys.stdin)["devices"]
+          ios = sorted((r for r in devices if "iOS" in r), reverse=True)
+          print(next(d["udid"] for r in ios for d in devices[r] if d["name"] == name))')
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid"
+          # Safari must be running before safaridriver looks for it.
+          xcrun simctl openurl "$udid" about:blank
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - name: Start safaridriver
+        run: |
+          sudo safaridriver --enable
+          safaridriver -p 4444 &
+          sleep 3
+      - name: Sign in and take screenshots
+        env:
+          CENACLE_URL: ${{ inputs.server }}
+          CENACLE_EMAIL: ${{ secrets.IOS_SIM_EMAIL }}
+          CENACLE_PASSWORD: ${{ secrets.IOS_SIM_PASSWORD }}
+          CENACLE_TOTP: ${{ secrets.IOS_SIM_TOTP }}
+          DEVICE: ${{ steps.boot.outputs.udid }}
+          OUT: shots
+        run: node scripts/ios-simulator/shots.mjs
+      - name: Keep the screenshots
+        if: always()
+        # actions/upload-artifact v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ios-simulator-shots
+          path: shots
+          retention-days: 7
+          if-no-files-found: ignore
