@@ -53,6 +53,8 @@ Upgrade instructions live in [docs/upgrade](docs/upgrade/README.md).
   server's API or WebSocket; only servers the app signed in to count as its servers (a site a
   page leads to no longer gets the app's links or notifications); notifications show which
   server sent them, and signing out takes them away and stops that server's notifications.
+- Android app: signing out stays in the app. Cenacle ID's sign-out page opened in the system
+  browser, so the app's Cenacle ID session stayed and the next sign-in skipped the password.
 
 ## [1.0.2] - 2026-12-12
 
