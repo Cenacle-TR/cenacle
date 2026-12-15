@@ -75,7 +75,10 @@ async function find(css, timeout = 30_000) {
   for (;;) {
     try {
       const found = await wd('POST', `${s}/element`, { using: 'css selector', value: css });
-      return found[ELEMENT];
+      // W3C names the key element-6066-11e4-a52f-4f8b8b8e4e3a; older drivers use ELEMENT.
+      const id = found[ELEMENT] ?? found.ELEMENT ?? Object.values(found)[0];
+      if (typeof id !== 'string') throw new Error(`no element id in ${JSON.stringify(found)}`);
+      return id;
     } catch (e) {
       if (Date.now() > end) throw new Error(`${css} did not appear: ${e.message}`);
       await sleep(500);
