@@ -29,7 +29,8 @@ cannot be expected to serve.
    distributor that relays through Google's service for those who want that). The distributor
    gives the app a Web Push endpoint; the app subscribes it with the server's existing push API
    and the server's VAPID key (from `GET /api/me/notifications`), so **the server needs no
-   change and keeps no Google credentials**. Messages arrive end-to-end encrypted to keys only
+   code change and keeps no Google credentials**; its administrator turns web push on
+   (`CENACLE_WEB_PUSH=true`), without which the server offers no key and the app no push. Messages arrive end-to-end encrypted to keys only
    the app holds; the distributor sees ciphertext.
 2. **The app subscribes once per session and server,** after the user has signed in and the
    web app has loaded, with the session's token as `Authorization: Bearer`, which the server's
@@ -39,7 +40,17 @@ cannot be expected to serve.
 3. **Notifications open only the server's own pages.** The payload's `url` is used when it is a
    page of the server that sent it; anything else, and the server's `/api` and `/ws` paths
    (decoded as the server would), opens the server's home page. Titles and bodies are clipped.
-4. **Links use the desktop app's scheme.** `cenacle://open/<path>[?server=<host>]` opens a page
+4. **The app turns the push setting on once.** The person's "notify me when Cenacle is
+   closed" setting is off until turned on, and its switch needs the browser's Push API, which
+   a web view lacks, so the app never shows it. Allowing the app's notifications is the
+   choice: the first time the phone subscribes to a server, the app turns that setting on
+   (the server's own settings, `push` only). Once per server and install, so turning it off
+   later in a browser is respected.
+5. **A backgrounded app is away.** The server sends push only to people who are not
+   connected, and a phone keeps a backgrounded web view's WebSocket open. In the app the web
+   client closes its connection when the page is hidden and resumes from its last event when
+   shown (`closeWhenHidden`); browsers keep theirs, as their notifications need it.
+6. **Links use the desktop app's scheme.** `cenacle://open/<path>[?server=<host>]` opens a page
    of a known server (the active one when `server` is missing), `cenacle://servers` the
    pairing page. Links never reach `/api` or `/ws`, never another host, and never a server the
    app has not been paired with. No https App Links.

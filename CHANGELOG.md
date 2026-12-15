@@ -14,8 +14,10 @@ Upgrade instructions live in [docs/upgrade](docs/upgrade/README.md).
   working while the web app is turned off; it opens the server it last used, and _Change
   server_ in Settings and on the sign-in page goes back to the pairing page (ADR 0074).
 - Mobile app (Android): push notifications through UnifiedPush, with no Google services, on
-  the server's existing Web Push; notifications and `cenacle://open/…` links open the page they
-  name on a server the app knows (ADR 0075).
+  the server's existing Web Push (`CENACLE_WEB_PUSH=true`); the first subscription turns on the
+  person's push setting, and the app closes its live connection in the background so that the
+  server sends push. Notifications and `cenacle://open/…` links open the page they name on a
+  server the app knows (ADR 0075).
 
 ### Changed
 

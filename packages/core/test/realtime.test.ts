@@ -122,6 +122,78 @@ describe('RealtimeClient', () => {
     client.stop();
   });
 
+  it('closes while hidden when asked to and resumes when shown', async () => {
+    const browser = fakeEnv();
+    const statuses: ConnectionStatus[] = [];
+    const getTicket = vi.fn().mockResolvedValue('t');
+    const client = new RealtimeClient(
+      { onEvent: () => {}, onResync: () => {}, onStatus: (s) => statuses.push(s) },
+      {
+        getTicket,
+        url: (t, id) => `ws://test/ws?ticket=${t}${id ? `&last_event_id=${id}` : ''}`,
+        WebSocketImpl: FakeSocket as unknown as typeof WebSocket,
+        random: () => 1,
+        minDelay: 100,
+        environment: browser.env,
+        closeWhenHidden: true,
+      },
+    );
+    client.start();
+    await vi.runAllTimersAsync();
+    last().receive({ op: 'hello', last_event_id: '5-0', heartbeat_ms: 1000 });
+    const first = last();
+    browser.fire('hidden');
+    expect(first.closed).toBe(true);
+    expect(statuses.at(-1)).toBe('offline');
+    // Hidden, nothing reconnects: not the timers, not the network coming back.
+    browser.fire('online');
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(FakeSocket.all).toHaveLength(1);
+    browser.fire('visible');
+    await vi.runAllTimersAsync();
+    expect(FakeSocket.all).toHaveLength(2);
+    expect(last().url).toBe('ws://test/ws?ticket=t&last_event_id=5-0');
+    client.stop();
+  });
+
+  it('does not open a socket for a ticket that arrives after the page was hidden', async () => {
+    const browser = fakeEnv();
+    let resolve!: (t: string) => void;
+    const getTicket = vi
+      .fn()
+      .mockImplementationOnce(() => new Promise<string>((r) => (resolve = r)))
+      .mockResolvedValue('t2');
+    const client = new RealtimeClient(
+      { onEvent: () => {}, onResync: () => {} },
+      {
+        getTicket,
+        url: (t) => `ws://test/ws?ticket=${t}`,
+        WebSocketImpl: FakeSocket as unknown as typeof WebSocket,
+        environment: browser.env,
+        closeWhenHidden: true,
+      },
+    );
+    client.start();
+    browser.fire('hidden');
+    resolve('t1');
+    await vi.runAllTimersAsync();
+    expect(FakeSocket.all).toHaveLength(0);
+    browser.fire('visible');
+    await vi.runAllTimersAsync();
+    expect(last().url).toBe('ws://test/ws?ticket=t2');
+    client.stop();
+  });
+
+  it('keeps the connection while hidden by default', async () => {
+    const { client, browser } = setup();
+    client.start();
+    await vi.runAllTimersAsync();
+    browser.fire('hidden');
+    expect(last().closed).toBe(false);
+    expect(browser.count('hidden')).toBe(0);
+    client.stop();
+  });
+
   it('resumes after the last event with growing, capped delays', async () => {
     const getTicket = vi.fn().mockResolvedValueOnce('t1').mockResolvedValue('t2');
     const { client, onResync, statuses } = setup(getTicket);

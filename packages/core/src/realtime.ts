@@ -54,12 +54,18 @@ export interface RealtimeOptions {
   maxDelay?: number;
   /** Online/offline and tab visibility (default: the browser's). */
   environment?: Environment;
+  /**
+   * Closes the connection while the page is hidden and opens it again when it
+   * is shown. For the mobile app: a phone keeps a backgrounded app's socket
+   * open, so the server would think the person is looking and send no push.
+   */
+  closeWhenHidden?: boolean;
 }
 
 /** What the client needs from the browser. */
 export interface Environment {
-  /** Events: "online", "offline" and "visible". */
-  on(event: 'online' | 'offline' | 'visible', fn: () => void): () => void;
+  /** Events: "online", "offline", "visible" and "hidden". */
+  on(event: 'online' | 'offline' | 'visible' | 'hidden', fn: () => void): () => void;
   isOnline(): boolean;
 }
 
@@ -67,8 +73,8 @@ function browserEnvironment(): Environment | undefined {
   if (typeof window === 'undefined') return undefined;
   return {
     on(event, fn) {
-      if (event === 'visible') {
-        const listener = () => document.visibilityState === 'visible' && fn();
+      if (event === 'visible' || event === 'hidden') {
+        const listener = () => document.visibilityState === event && fn();
         document.addEventListener('visibilitychange', listener);
         return () => document.removeEventListener('visibilitychange', listener);
       }
@@ -109,6 +115,8 @@ export class RealtimeClient {
   private unlisten: (() => void)[] = [];
   /** A ticket request is in flight. */
   private pending = false;
+  /** Closed because the page is hidden (closeWhenHidden). */
+  private asleep = false;
 
   constructor(
     private readonly handlers: RealtimeHandlers,
@@ -122,6 +130,7 @@ export class RealtimeClient {
       minDelay: options.minDelay ?? 500,
       maxDelay: options.maxDelay ?? 30_000,
       environment: options.environment ?? browserEnvironment(),
+      closeWhenHidden: options.closeWhenHidden ?? false,
     };
   }
 
@@ -136,8 +145,12 @@ export class RealtimeClient {
       this.unlisten = [
         env.on('online', () => this.reconnectNow()),
         env.on('offline', () => this.goOffline()),
-        env.on('visible', () => this.reconnectNow()),
+        env.on('visible', () => {
+          this.asleep = false;
+          this.reconnectNow();
+        }),
       ];
+      if (this.opts.closeWhenHidden) this.unlisten.push(env.on('hidden', () => this.sleep()));
     }
     this.setStatus('connecting');
     void this.connect();
@@ -174,9 +187,18 @@ export class RealtimeClient {
     this.setStatus('offline');
   }
 
+  /** Closes the connection until the page is shown again. */
+  private sleep() {
+    if (this.status === 'stopped') return;
+    this.asleep = true;
+    clearTimeout(this.timer);
+    this.closeSocket();
+    this.setStatus('offline');
+  }
+
   /** Connects at once unless connected (back online, tab visible again). */
   private reconnectNow() {
-    if (this.status === 'stopped' || this.socket || this.pending) return;
+    if (this.status === 'stopped' || this.asleep || this.socket || this.pending) return;
     clearTimeout(this.timer);
     this.attempt = 0;
     this.setStatus('reconnecting');
@@ -184,7 +206,7 @@ export class RealtimeClient {
   }
 
   private schedule() {
-    if (this.status === 'stopped') return;
+    if (this.status === 'stopped' || this.asleep) return;
     if (this.opts.environment && !this.opts.environment.isOnline()) {
       this.setStatus('offline'); // the "online" event reconnects
       return;
@@ -215,7 +237,7 @@ export class RealtimeClient {
       return;
     }
     this.pending = false;
-    if (generation !== this.generation || this.status === 'stopped') return;
+    if (generation !== this.generation || this.status === 'stopped' || this.asleep) return;
 
     const socket = new this.opts.WebSocketImpl(this.opts.url(ticket, this.lastEventId));
     this.socket = socket;
