@@ -110,6 +110,10 @@ tags; `CI_COMMIT_REF_PROTECTED`) apart from the others as far as a pipeline can:
   `cenacle-ci:<n>-release`) and passes on the image's ID; the jobs that use the signing keys
   (`images` on tags, `desktop-sign`) stop unless they run in exactly that image
   (`ci/check-job-image.sh`).
+- The Android release (`mobile-android` on tags, with the upload key) runs in
+  `cenacle-android:<n>-release`, also built afresh from the tagged commit, but it cannot check
+  its own image (the image has no Docker client); like every job of a protected branch, which
+  also sees the protected variables, it relies on the runner separation below.
 
 None of this holds against a job that sets out to attack the engine: with the socket it can
 reach every container and, the engine being privileged, the host. That boundary is the
