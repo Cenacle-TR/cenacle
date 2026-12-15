@@ -227,6 +227,7 @@
   },
   "chat": {
     "channelIntro": "Bu kanaldaki herkes mesajları okuyabilir.",
+    "conversationIntro": "Bu konuşmanın mesajlarını yalnızca konuşmadaki kişiler okuyabilir.",
     "messagesIn": "{{channel}} kanalındaki mesajlar",
     "loadingOlder": "Eski mesajlar yükleniyor…",
     "send": "Mesajı gönder",

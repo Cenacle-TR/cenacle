@@ -750,7 +750,11 @@ export function MessageList({ channel }: { channel: Channel }) {
           ? t('dm.intro', { people: channelName })
           : t('shell.channelStart', { channel: channelName })}
       </p>
-      <p className="text-sm text-muted-foreground">{t('chat.channelIntro')}</p>
+      <p className="text-sm text-muted-foreground">
+        {channel.kind === 'direct' || channel.kind === 'group'
+          ? t('chat.conversationIntro')
+          : t('chat.channelIntro')}
+      </p>
     </div>
   );
 

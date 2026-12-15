@@ -28,6 +28,11 @@ Upgrade instructions live in [docs/upgrade](docs/upgrade/README.md).
   Play Store in the package registry). The FIPS images take OpenSSL's FIPS provider from one
   build pinned by digest instead of compiling it in every release.
 
+### Fixed
+
+- Direct and group conversations start with "Only the people in this conversation can read its
+  messages." instead of the channels' line.
+
 ## [1.0.2] - 2026-12-12
 
 1.0.0 and 1.0.1 were tagged but never released. In 1.0.0 Firefox crashed in the

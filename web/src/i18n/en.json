@@ -227,6 +227,7 @@
   },
   "chat": {
     "channelIntro": "Everyone in this channel can read its messages.",
+    "conversationIntro": "Only the people in this conversation can read its messages.",
     "messagesIn": "Messages in {{channel}}",
     "loadingOlder": "Loading older messages…",
     "send": "Send message",
