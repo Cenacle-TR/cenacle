@@ -630,7 +630,7 @@ function codeField(
       id="code"
       name="code"
       type="text"
-      inputmode="text"
+      inputmode="${recovery ? 'text' : 'numeric'}"
       autocomplete="one-time-code"
       autocapitalize="none"
       spellcheck="false"

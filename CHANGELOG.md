@@ -32,6 +32,7 @@ Upgrade instructions live in [docs/upgrade](docs/upgrade/README.md).
 
 - Direct and group conversations start with "Only the people in this conversation can read its
   messages." instead of the channels' line.
+- Cenacle ID: setting up two-step verification opens the number keypad on phones.
 
 ## [1.0.2] - 2026-12-12
 
