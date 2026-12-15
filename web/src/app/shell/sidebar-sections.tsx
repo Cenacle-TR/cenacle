@@ -463,7 +463,7 @@ function SectionMenu({
             aria-label={t('sidebar.sectionMenu', { section: title })}
             className={cn(
               withAdd && 'right-10',
-              'opacity-0 group-hover/sidebar-group:opacity-100 group-focus-within/sidebar-group:opacity-100 focus-visible:opacity-100 data-[popup-open]:opacity-100 pointer-coarse:opacity-100',
+              'opacity-0 group-hover/sidebar-group:opacity-100 group-focus-within/sidebar-group:opacity-100 focus-visible:opacity-100 data-[popup-open]:opacity-100 pointer-coarse:opacity-100 pointer-none:opacity-100',
             )}
           />
         }
@@ -565,7 +565,7 @@ function ChannelList({
                 unread && 'font-semibold text-sidebar-foreground',
                 isMuted && !unread && 'opacity-70',
                 'pr-8',
-                (unread || counted) && 'pointer-coarse:pr-14',
+                (unread || counted) && 'pointer-coarse:pr-14 pointer-none:pr-14',
               )}
               render={
                 <Link
@@ -603,14 +603,14 @@ function ChannelList({
             {counted ? (
               <SidebarMenuBadge
                 aria-hidden
-                className="rounded-full bg-mention text-mention-foreground group-focus-within/menu-item:pointer-fine:opacity-0 group-hover/menu-item:pointer-fine:opacity-0 group-has-[[aria-expanded=true]]/menu-item:opacity-0 peer-data-active/menu-button:text-mention-foreground peer-hover/menu-button:text-mention-foreground pointer-coarse:end-8"
+                className="rounded-full bg-mention text-mention-foreground group-focus-within/menu-item:pointer-fine:opacity-0 group-hover/menu-item:pointer-fine:opacity-0 group-has-[[aria-expanded=true]]/menu-item:opacity-0 peer-data-active/menu-button:text-mention-foreground peer-hover/menu-button:text-mention-foreground pointer-coarse:end-8 pointer-none:end-8"
               >
                 {count > 99 ? '99+' : count}
               </SidebarMenuBadge>
             ) : unread ? (
               <SidebarMenuBadge
                 aria-hidden
-                className="group-focus-within/menu-item:pointer-fine:opacity-0 group-hover/menu-item:pointer-fine:opacity-0 group-has-[[aria-expanded=true]]/menu-item:opacity-0 pointer-coarse:end-8"
+                className="group-focus-within/menu-item:pointer-fine:opacity-0 group-hover/menu-item:pointer-fine:opacity-0 group-has-[[aria-expanded=true]]/menu-item:opacity-0 pointer-coarse:end-8 pointer-none:end-8"
               >
                 <span className="size-2 rounded-full bg-sidebar-foreground" />
               </SidebarMenuBadge>

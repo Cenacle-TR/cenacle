@@ -55,6 +55,8 @@ Upgrade instructions live in [docs/upgrade](docs/upgrade/README.md).
   server sent them, and signing out takes them away and stops that server's notifications.
 - Android app: signing out stays in the app. Cenacle ID's sign-out page opened in the system
   browser, so the app's Cenacle ID session stayed and the next sign-in skipped the password.
+- Sidebar: on devices that report no pointer, the unread count moves aside for the channel's
+  menu button instead of sitting under it, and the section menus show.
 
 ## [1.0.2] - 2026-12-12
 
