@@ -7,6 +7,21 @@ const json = (body: unknown, method: string): RequestInit => ({
   body: JSON.stringify(body),
 });
 
+/**
+ * Safari on an iPhone or iPad, in a tab: web push needs the web app added to
+ * the Home Screen (iOS 16.4 and later), where it opens on its own.
+ */
+export function homeScreenNeeded(): boolean {
+  if (typeof window === 'undefined') return false;
+  const ios =
+    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  return ios && !standalone && !pushSupported();
+}
+
 /** Web push works in this browser (a service worker and the Push API). */
 export function pushSupported(): boolean {
   return (

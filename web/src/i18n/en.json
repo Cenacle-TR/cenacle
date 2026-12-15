@@ -1077,6 +1077,7 @@
     "allow": "Allow notifications",
     "push": "Notify me on this device when Cenacle is closed (web push)",
     "pushDeclined": "Notifications are not allowed in this browser.",
+    "pushHomeScreen": "To get notifications on this iPhone or iPad, add Cenacle to the Home Screen: Share, then Add to Home Screen. Open it from there and turn notifications on.",
     "soundsTitle": "Sounds",
     "for": {
       "mention": "Mentions",

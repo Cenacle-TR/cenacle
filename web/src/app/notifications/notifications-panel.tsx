@@ -20,7 +20,7 @@ import {
   type NotificationPrefs,
 } from './notifications';
 import { canNotify } from './notifier';
-import { disablePush, enablePush, pushSupported } from './push';
+import { disablePush, enablePush, homeScreenNeeded, pushSupported } from './push';
 import { BUILTIN_SOUNDS, playSound } from './sounds';
 import { dateLocale } from '../../i18n/time-format';
 import { ChannelIcon } from '../chat/channel-icon';
@@ -222,6 +222,9 @@ export function NotificationsPanel() {
             />
             {t('notifications.push')}
           </label>
+        )}
+        {pushKey && homeScreenNeeded() && (
+          <p className="text-xs text-muted-foreground">{t('notifications.pushHomeScreen')}</p>
         )}
       </section>
 

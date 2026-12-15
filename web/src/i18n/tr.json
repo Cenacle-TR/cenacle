@@ -1077,6 +1077,7 @@
     "allow": "Bildirimlere izin ver",
     "push": "Cenacle kapalıyken bu cihazda bildir (web push)",
     "pushDeclined": "Bu tarayıcıda bildirimlere izin verilmiyor.",
+    "pushHomeScreen": "Bu iPhone veya iPad'de bildirim almak için Cenacle'ı Ana Ekrana ekleyin: Paylaş, ardından Ana Ekrana Ekle. Oradan açıp bildirimleri açın.",
     "soundsTitle": "Sesler",
     "for": {
       "mention": "Bahsedilmeler",

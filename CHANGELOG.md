@@ -18,6 +18,9 @@ Upgrade instructions live in [docs/upgrade](docs/upgrade/README.md).
   person's push setting, and the app closes its live connection in the background so that the
   server sends push. Notifications and `cenacle://open/…` links open the page they name on a
   server the app knows (ADR 0075).
+- [Cenacle on phones](docs/install/phones.md): the Android app, the web app on the Home Screen
+  of an iPhone or iPad, and notifications on both. In a Safari tab on an iPhone or iPad, the
+  notification settings say that notifications need Cenacle on the Home Screen.
 
 ### Changed
 
@@ -27,12 +30,25 @@ Upgrade instructions live in [docs/upgrade](docs/upgrade/README.md).
   it signed with the upload key (`Cenacle-<version>.apk` on GitHub Releases, the bundle for the
   Play Store in the package registry). The FIPS images take OpenSSL's FIPS provider from one
   build pinned by digest instead of compiling it in every release.
+- Web push: each notification goes out as a declarative push message as well
+  (`web_push: 8030`), which Safari on iOS 18.4 and later shows itself, without the web app's
+  service worker that iOS may have stopped; other browsers and the Android app read it as
+  before.
+- Release tags also run the web journeys on an iPhone (WebKit with touch and the phone's
+  screen); a GitHub workflow run by hand signs in to a server in Safari on an iPhone simulator
+  and keeps the device's screenshots.
 
 ### Fixed
 
 - Direct and group conversations start with "Only the people in this conversation can read its
   messages." instead of the channels' line.
 - Cenacle ID: setting up two-step verification opens the number keypad on phones.
+- Phones: the app and the sign-in pages keep clear of the status bar, the notch and the home
+  indicator. The page asks to fill the whole screen but kept nothing clear of these edges,
+  which overlap it on iPhones (in landscape and on the Home Screen) and on Android 15 and later
+  with a current web view.
+- Dialogs taller than the screen (the call's preview on an iPhone, for one) scroll inside
+  instead of running off the screen with their buttons out of reach.
 
 ## [1.0.2] - 2026-12-12
 

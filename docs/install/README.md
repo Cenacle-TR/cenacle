@@ -3,6 +3,7 @@
 This guide covers a single-host installation with Docker Compose
 ([`deploy/compose/prod.yml`](../../deploy/compose/prod.yml)). For Kubernetes, see
 [Kubernetes](kubernetes.md).
+For the Android app, iPhones and notifications on phones, see [Cenacle on phones](phones.md).
 
 ## Requirements
 
