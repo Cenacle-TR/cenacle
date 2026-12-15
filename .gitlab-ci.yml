@@ -18,6 +18,7 @@ workflow:
         # Release pipelines run in a CI image built afresh for them (ci-image);
         # bump with CI_IMAGE below.
         CI_IMAGE: cenacle-ci:5-release
+        ANDROID_IMAGE: cenacle-android:1-release
   auto_cancel:
     on_new_commit: interruptible
 
@@ -26,6 +27,8 @@ stages: [prepare, lint, test, licenses, build]
 variables:
   # Bump when ci/image/Dockerfile changes; the prepare stage builds it once.
   CI_IMAGE: cenacle-ci:5
+  # The Android app's build image (ci/android); bump when that file changes.
+  ANDROID_IMAGE: cenacle-android:1
   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
   BINFMT_IMAGE: tonistiigi/binfmt:qemu-v10.2.3@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
@@ -90,8 +93,10 @@ ci-image:
     - |
       if [ -n "${CI_COMMIT_TAG:-}" ]; then
         docker build --pull --no-cache -t "$CI_IMAGE" ci/image
+        docker build --pull --no-cache -t "$ANDROID_IMAGE" ci/android
       else
         docker image inspect "$CI_IMAGE" >/dev/null 2>&1 || docker build -t "$CI_IMAGE" ci/image
+        docker image inspect "$ANDROID_IMAGE" >/dev/null 2>&1 || docker build -t "$ANDROID_IMAGE" ci/android
       fi
     - echo "CI_IMAGE_ID=$(docker image inspect -f '{{.Id}}' "$CI_IMAGE")" > ci-image.env
   artifacts:
@@ -435,6 +440,51 @@ images:
   after_script:
     - '[ -z "${CI_COMMIT_TAG:-}" ] || docker buildx rm "cenacle-release-$CI_JOB_ID" >/dev/null 2>&1 || true'
 
+# The Android app (mobile/): its unit tests and a release build (minified, unsigned) when
+# mobile/ changes; on v* tags the release signed with the upload key, when the protected
+# variables ANDROID_UPLOAD_KEYSTORE (file), ANDROID_UPLOAD_KEYSTORE_PASSWORD and
+# ANDROID_UPLOAD_KEY_ALIAS are set (docs/operations/ci.md): the APK for direct installs and
+# the bundle for the Play Store to the package registry (cenacle-mobile/<version>), the APK
+# and its checksum to the GitHub release.
+mobile-android:
+  stage: test
+  needs: [ci-image]
+  image: $ANDROID_IMAGE
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v/
+    - changes: [mobile/**/*, ci/android/**/*]
+  timeout: 45m
+  variables:
+    GRADLE_USER_HOME: $CACHE_ROOT/gradle
+  script:
+    - pnpm install --frozen-lockfile --store-dir "$PNPM_STORE" --filter "@cenacle/mobile..."
+    - (cd mobile && pnpm exec cap sync android)
+    - |
+      if [ -n "${CI_COMMIT_TAG:-}" ] && [ -n "${ANDROID_UPLOAD_KEYSTORE:-}" ] && [ -n "${ANDROID_UPLOAD_KEYSTORE_PASSWORD:-}" ]; then
+        export CENACLE_ANDROID_KEYSTORE="$ANDROID_UPLOAD_KEYSTORE"
+        export CENACLE_ANDROID_KEYSTORE_PASSWORD="$ANDROID_UPLOAD_KEYSTORE_PASSWORD"
+        export CENACLE_ANDROID_KEY_ALIAS="${ANDROID_UPLOAD_KEY_ALIAS:-upload}"
+      fi
+      (cd mobile/android && ./gradlew --no-daemon --console=plain testDebugUnitTest assembleRelease bundleRelease)
+    - |
+      [ -n "${CI_COMMIT_TAG:-}" ] || exit 0
+      if [ -z "${CENACLE_ANDROID_KEYSTORE:-}" ]; then
+        echo "ANDROID_UPLOAD_KEYSTORE is not set: the Android app is not published"
+        exit 0
+      fi
+      version="${CI_COMMIT_TAG#v}"
+      out="$CI_PROJECT_DIR/mobile/release" && mkdir -p "$out"
+      cp mobile/android/app/build/outputs/apk/release/app-release.apk "$out/Cenacle-$version.apk"
+      cp mobile/android/app/build/outputs/bundle/release/app-release.aab "$out/Cenacle-$version.aab"
+      "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$out/Cenacle-$version.apk"
+      # The APK is what people download (and its checksum); the bundle is for the Play Store.
+      (cd "$out" && sha256sum "Cenacle-$version.apk" > SHA256SUMS-android)
+      for file in "$out"/*; do
+        curl --fail --silent --show-error --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "$file" \
+          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/cenacle-mobile/$version/$(basename "$file")"
+      done
+      node ci/github-release.mjs upload "$out/Cenacle-$version.apk" "$out/SHA256SUMS-android"
+
 # The desktop app (v* tags): Windows (one installer for x64 and arm64, the
 # MSI for organizations, MSIX packages for the Microsoft Store) and Linux
 # (AppImage, deb, rpm; x64 and arm64), unsigned, with the update files,
@@ -551,6 +601,7 @@ github-release:
     - images
     - desktop
     - desktop-sign
+    - mobile-android
     - sdk-tag
     - job: ci-image
       artifacts: true

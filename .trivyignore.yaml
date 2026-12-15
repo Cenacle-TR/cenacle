@@ -2,8 +2,8 @@
 # Exceptions to the trivy scans in CI (each one scoped and explained).
 misconfigurations:
   - id: DS-0002
-    paths: ['ci/image/Dockerfile']
+    paths: ['ci/image/Dockerfile', 'ci/android/Dockerfile']
     statement: >-
-      The CI image runs as root: jobs write the runner's root-owned build and cache
-      directories and use the CI engine's Docker socket. It is never deployed; product
+      The CI images run as root: jobs write the runner's root-owned build and cache
+      directories, and those in ci/image use the CI engine's Docker socket. They are never deployed; product
       images (server, idp, web, proxy) run as non-root and are checked in CI.

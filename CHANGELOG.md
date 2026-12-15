@@ -21,6 +21,10 @@ Upgrade instructions live in [docs/upgrade](docs/upgrade/README.md).
 
 - Mobile app: Capacitor 9's Android project (Android Gradle Plugin 9.4, target SDK 37, release
   builds minified); Android 8.0 or later. The app's version comes from `mobile/package.json`.
+- CI: the Android app is tested and built in every pipeline that changes it; releases publish
+  it signed with the upload key (`Cenacle-<version>.apk` on GitHub Releases, the bundle for the
+  Play Store in the package registry). The FIPS images take OpenSSL's FIPS provider from one
+  build pinned by digest instead of compiling it in every release.
 
 ## [1.0.2] - 2026-12-12
 

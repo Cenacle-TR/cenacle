@@ -121,7 +121,7 @@ runner's, so:
 - Otherwise, let no one below Maintainer run pipelines in this project: only maintainers are
   members who can push branches or open merge requests here, and contributors' merge
   requests come from forks, whose pipelines run in the fork.
-- Keep `COSIGN_KEY`, `COSIGN_PASSWORD`, `GHCR_TOKEN`, `GITHUB_RELEASE_TOKEN`, `GITHUB_MIRROR_TOKEN` and the GPG variables **protected**
+- Keep `COSIGN_KEY`, `COSIGN_PASSWORD`, `GHCR_TOKEN`, `GITHUB_RELEASE_TOKEN`, `GITHUB_MIRROR_TOKEN`, the GPG variables and the `ANDROID_UPLOAD_*` variables **protected**
   (and masked), so no other pipeline reads them.
 
 ## Housekeeping
@@ -240,7 +240,8 @@ Each `v*` tag also publishes a release on the public repository's
 the update files with their signatures (`latest*.yml`, `.sig`, `.blockmap`), `index.json`,
 the Group Policy templates, the server's `install.sh` with `cenacle-compose-<version>.tar.gz`
 (docs/install/README.md), `SHA256SUMS` and `SHA256SUMS.asc`; `desktop-sign`
-`SHA256SUMS.sigstore.json`. They upload to a draft, which nobody but the repository's
+`SHA256SUMS.sigstore.json`; `mobile-android` the Android app (`Cenacle-<version>.apk`) and
+`SHA256SUMS-android`. They upload to a draft, which nobody but the repository's
 maintainers sees. The job `github-release` publishes it only when the checksums are signed,
 the update files and SBOMs are there and every file `SHA256SUMS` lists is uploaded unchanged
 (GitHub's SHA-256 of each file); a published release is never changed again.
@@ -303,3 +304,24 @@ sed -n '/BEGIN PUBLIC KEY/,/END PUBLIC KEY/p' desktop/src/update-keys.ts | sed '
   | openssl pkey -pubin -outform DER | openssl dgst -sha256
 openssl pkey -in desktop-update-key.pem -pubout -outform DER | openssl dgst -sha256
 ```
+
+### Android upload key
+
+The Play Store re-signs the app with a key Google keeps (Play App Signing); what the pipeline
+signs with is the _upload key_, which Google accepts uploads from and can replace if it is
+lost. The same key signs the APK published for direct installs, so those and the Play
+Store's installs come from different keys and do not update each other. The `mobile-android`
+job signs on `v*` tags with the protected CI/CD variables `ANDROID_UPLOAD_KEYSTORE` (type
+**file**: a PKCS12 keystore), `ANDROID_UPLOAD_KEYSTORE_PASSWORD` (masked) and
+`ANDROID_UPLOAD_KEY_ALIAS` (default `upload`). Without them the release has no Android app;
+every other pipeline builds it unsigned.
+
+To make the key (JDK `keytool`; keep one encrypted backup offline):
+
+```sh
+keytool -genkeypair -keystore cenacle-upload.p12 -storetype PKCS12 -alias upload \
+  -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Cenacle"
+```
+
+The job puts `Cenacle-<version>.aab` (for the Play Console), `Cenacle-<version>.apk` and
+`SHA256SUMS-android` in the package registry (`cenacle-mobile/<version>`).
