@@ -23,7 +23,7 @@ export default defineConfig({
     // Touch: pointer is coarse, targets >= 44 px.
     { name: 'coarse', use: { ...devices['Pixel 7'] } },
     // The other engines (E2E_BROWSERS=all; release tags): the same journeys
-    // with a mouse in Firefox and in WebKit (Safari).
+    // with a mouse in Firefox and in WebKit (Safari), and by touch on an iPhone.
     ...(process.env.E2E_BROWSERS === 'all'
       ? [
           {
@@ -34,6 +34,8 @@ export default defineConfig({
             name: 'webkit',
             use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 900 } },
           },
+          // An iPhone: Safari's engine with touch and the phone's screen.
+          { name: 'iphone', use: { ...devices['iPhone 17'] } },
         ]
       : []),
   ],

@@ -116,7 +116,12 @@ test.describe('personal sidebar', () => {
   });
 });
 
-test('a message is marked unread and the channel stays unread while open', async ({ page }) => {
+test('a message is marked unread and the channel stays unread while open', async ({
+  page,
+  browserName,
+  isMobile,
+}) => {
+  test.skip(browserName === 'webkit' && isMobile, 'mobile WebKit has no wheel to scroll with');
   const messages = [1, 2, 3].map((n) => mockMessage(n, `mesaj ${n}`));
   const api = await mockApi(page, { messages });
   await page.goto(`/c/${GENERAL.id}`);

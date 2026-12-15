@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 test.describe('target size (WCAG 2.5.8 / project rule)', () => {
   test('pointer emulation matches the project', async ({ page }, testInfo) => {
     await page.goto('/dev/gallery');
-    expect(await isCoarse(page)).toBe(testInfo.project.name === 'coarse');
+    expect(await isCoarse(page)).toBe(!!testInfo.project.use.hasTouch);
   });
 
   for (const v of VARIANTS) {

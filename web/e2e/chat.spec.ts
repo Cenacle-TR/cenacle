@@ -338,7 +338,12 @@ test('the composer keeps attach, format and send in view, the rest under "+"', a
   await expectNoAxeViolations(page);
 });
 
-test('a reader scrolled up sees new messages arrive and jumps to them', async ({ page }) => {
+test('a reader scrolled up sees new messages arrive and jumps to them', async ({
+  page,
+  browserName,
+  isMobile,
+}) => {
+  test.skip(browserName === 'webkit' && isMobile, 'mobile WebKit has no wheel to scroll with');
   const many = Array.from({ length: 60 }, (_, i) =>
     mockMessage(i + 1, `Satır ${i + 1}: biraz uzunca bir mesaj`),
   );

@@ -138,7 +138,7 @@ test('an app’s page as a channel tab: drawn by the app, its buttons replace it
 });
 
 test('the app directory opens the conversation with an app and its home', async ({ page }) => {
-  test.skip(test.info().project.name === 'coarse', 'sidebar actions are in the drawer on phones');
+  test.skip(!!test.info().project.use.isMobile, 'sidebar actions are in the drawer on phones');
   await mockApi(page, { channels: [DM] });
   await withApps(page);
   await page.route(/\/api\/apps\/[0-9a-f-]{36}\/conversation$/, (route) =>

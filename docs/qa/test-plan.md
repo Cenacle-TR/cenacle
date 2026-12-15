@@ -18,7 +18,7 @@ hold before the version is tagged. The results of each run are in a report next 
 | -------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | Unit and integration | server (Go, against PostgreSQL and Valkey), Cenacle ID, web, packages, SDKs               | `make test`                                         |
 | Web journeys         | every feature with a mocked server: mouse (Chromium) and touch (phone), axe, target sizes | `make test-e2e`                                     |
-| Other browsers       | the same journeys in Firefox and WebKit (Safari)                                          | `E2E_BROWSERS=all`, release tags                    |
+| Other browsers       | the same journeys in Firefox and WebKit (Safari), and by touch on an iPhone (WebKit)      | `E2E_BROWSERS=all`, release tags                    |
 | Whole stack          | the real server, Cenacle ID, directory and storage, signing in through to messages        | `make test-e2e-stack`                               |
 | Cenacle ID           | sign-in, two-step verification, passkeys, administration                                  | `pnpm --filter @cenacle/idp test:e2e`               |
 | Desktop app          | pairing, signing in, policies, start time and memory (Linux, Xvfb)                        | `pnpm --filter @cenacle/desktop test:e2e`           |

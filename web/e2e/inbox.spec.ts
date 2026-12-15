@@ -46,7 +46,7 @@ test('the Inbox is a board whose new rows stay lit until seen', async ({ page },
   await expectTargetSizes(page, testInfo);
 
   // Marking one as seen turns it off, and it stays so.
-  if (!testInfo.project.name.includes('coarse')) {
+  if (!testInfo.project.use.isMobile) {
     await page.getByRole('button', { name: 'Mark seen, from Zeynep Ak' }).click();
     await expect(page.locator('[data-testid="inbox-row"][data-lit]')).toHaveCount(2);
     await page.reload();

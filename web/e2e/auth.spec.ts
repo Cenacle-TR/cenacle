@@ -122,7 +122,7 @@ test('sign-in names this server and the steps that follow', async ({ page }, tes
   await mockSession(page, null);
   await page.goto('/signin');
   await expect(page.getByTestId('signin-server')).toHaveText(new URL(page.url()).host);
-  if (!testInfo.project.name.includes('coarse')) {
+  if (!testInfo.project.use.isMobile) {
     const steps = page.getByRole('complementary', { name: 'Signing in' });
     await expect(steps.getByRole('listitem')).toHaveText([
       '1Server',
@@ -168,7 +168,7 @@ test('a browser turned away while signed in shows the same page', async ({ page 
 });
 
 test('server administrators turn the web app off after confirming', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name.includes('coarse'), 'Settings opens from the rail on desktop');
+  test.skip(!!testInfo.project.use.isMobile, 'Settings opens from the rail on desktop');
   await mockApi(page, { admin: true });
   let enabled = true;
   const puts: boolean[] = [];
