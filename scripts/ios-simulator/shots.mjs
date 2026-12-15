@@ -119,8 +119,14 @@ try {
   await sleep(1500);
   shot('sign-in');
 
-  // Cenacle ID: address and password, then the authenticator's code.
-  await click('[data-testid="signin-continue"]');
+  // Cenacle ID: address and password, then the authenticator's code. The
+  // button is a link; open it directly (a synthesized tap can land on
+  // Safari's own first-run tip instead).
+  const next = await wd(
+    'GET',
+    `${s}/element/${await find('[data-testid="signin-continue"]')}/property/href`,
+  );
+  await wd('POST', `${s}/url`, { url: next });
   await find('#email');
   // The password goes only to this deployment's own Cenacle ID: the server's
   // host or a sibling of it (id.example.com next to chat.example.com).
@@ -159,6 +165,12 @@ try {
   await find('footer textarea', 60_000);
   await sleep(3000);
   shot('channel-dark');
+} catch (e) {
+  // Where it stopped, without the query (it holds the sign-in's state).
+  shot('failure');
+  const at = await url().catch(() => undefined);
+  console.error(`stopped at ${at ? at.origin + at.pathname : 'an unknown page'}`);
+  throw e;
 } finally {
   appearance('light');
   await wd('DELETE', s).catch(() => undefined);
