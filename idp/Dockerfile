@@ -37,7 +37,7 @@ FROM node:26.15.0-alpine3.25@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8
 
 # OpenSSL's FIPS provider, built from the validated 3.1.2 sources (only the
 # provider is used; node keeps its own OpenSSL library).
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS fips-provider
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS fips-provider
 RUN apk add --no-cache build-base perl linux-headers
 WORKDIR /build
 ADD --checksum=sha256:a0ce69b8b97ea6a35b96875235aa453b966ba3cba8af2de23657d8b6767d6539 \
@@ -58,7 +58,7 @@ COPY --from=fips-provider /out/usr/local/ssl/fipsmodule.cnf /fipsmodule.cnf
 
 # Runtime: plain Alpine plus the node binary only (no npm, pnpm or yarn):
 # smaller image and smaller attack surface.
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS runtime
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS runtime
 RUN apk upgrade --no-cache && apk add --no-cache libstdc++ libgcc libatomic \
  && addgroup -g 1000 node && adduser -u 1000 -G node -s /sbin/nologin -D node \
  && rm -f /var/log/apk.log
