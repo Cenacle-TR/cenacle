@@ -3,7 +3,7 @@
 # Test-only OpenLDAP server for local development (IdP LDAP connector, v0.14).
 # Built from Alpine's maintained openldap packages; runs as the unprivileged
 # "ldap" user on port 3389 and seeds itself from LDIF on first start.
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 
 RUN apk add --no-cache openldap openldap-back-mdb openldap-clients \
  && mkdir -p /var/lib/openldap/data /run/openldap \
