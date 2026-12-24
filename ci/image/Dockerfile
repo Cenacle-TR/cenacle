@@ -6,7 +6,7 @@
 # desktop app's tests (Electron under a virtual display). The browser itself
 # is downloaded into the CI cache by the jobs. Bump CI_IMAGE in .gitlab-ci.yml
 # when this file changes.
-FROM docker:29.10.2-cli@sha256:04cbc2724f4e80bad1647a05ba727c85e1dc6f48a75022438d5865a593109798 AS docker
+FROM docker:29.10.2-cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc416fea27439 AS docker
 
 FROM golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c
 
